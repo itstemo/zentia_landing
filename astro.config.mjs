@@ -25,7 +25,7 @@ const maplibreWorkerInDev = {
 
 // BASE_PATH serves the site from a sub-path (GitHub Pages: /zentia_landing). Unset for a root domain.
 export default defineConfig({
-  site: "https://itstemo.github.io",
+  site: "https://itstemo.com",
   base: process.env.BASE_PATH ?? "/",
   integrations: [react()],
   vite: { plugins: [tailwindcss(), maplibreWorkerInDev] },

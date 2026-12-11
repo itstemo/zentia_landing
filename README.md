@@ -11,4 +11,4 @@ npm run build   # static site in dist/
 
 Set `PUBLIC_WHATSAPP_NUMBER` (digits only, with country code) for real WhatsApp links; in CI it comes from the repo variable `WHATSAPP_NUMBER`.
 
-Deploys to GitHub Pages from `main` via `.github/workflows/pages.yml` (Settings → Pages → Source: GitHub Actions). The site is served at `/zentia_landing/`; locally, `BASE_PATH=/zentia_landing npm run build` reproduces that.
+Deploys to GitHub Pages (https://itstemo.com/zentia_landing/) from `main` via `.github/workflows/pages.yml` (Settings → Pages → Source: GitHub Actions). The site is served at `/zentia_landing/`; locally, `BASE_PATH=/zentia_landing npm run build` reproduces that.

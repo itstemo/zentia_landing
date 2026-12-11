@@ -1,4 +1,4 @@
-# Builds the static site and publishes it to GitHub Pages at https://itstemo.github.io/zentia_landing/
+# Builds the static site and publishes it to GitHub Pages at https://itstemo.com/zentia_landing/ (custom domain of itstemo.github.io)
 # One-time setup: Settings → Pages → Source: "GitHub Actions".
 # Optional repo variable WHATSAPP_NUMBER (Settings → Secrets and variables → Actions → Variables).
 name: Deploy to GitHub Pages

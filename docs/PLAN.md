@@ -87,7 +87,7 @@ Run: `npm install && npm run dev` (port 3000). Check: `npm run check`. Build: `n
 | Analytics for WhatsApp clicks | To do | |
 | Real WhatsApp number (`NEXT_PUBLIC_WHATSAPP_NUMBER`) | Blocked: number needed | |
 | Exact lot coordinates (`ZENTIA` in places.ts) | Blocked: pin needed | |
-| GitHub Pages config and workflow (`itstemo.github.io/zentia_landing`) | Done, not live: needs merge to `main` and Pages enabled (private repo needs a paid plan, or make it public) | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
+| GitHub Pages config and workflow (`itstemo.com/zentia_landing`) | Done; repo made public and Pages enabled. Goes live when this PR merges to `main` | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Drone footage, 3D models | Waiting on assets | |
 
 ## AI media plan
