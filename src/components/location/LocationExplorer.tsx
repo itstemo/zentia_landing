@@ -96,7 +96,7 @@ export default function LocationExplorer() {
         </div>
       </div>
 
-      <p className="mt-4 text-xs text-ink-soft">Distancias y tiempos aproximados en auto. Ubicación del predio aproximada.</p>
+      <p className="mt-4 text-xs text-ink-soft">Distancias y tiempos aproximados en auto.</p>
 
       <div className="mt-10 flex justify-center">
         <WhatsAppButton message={WA_VISIT} source="ubicacion">

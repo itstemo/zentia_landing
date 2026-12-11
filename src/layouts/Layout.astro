@@ -7,6 +7,9 @@ import "@/styles/global.css";
 const title = "Zentia Temozón Norte | Departamentos en Mérida";
 const description =
   "36 departamentos en Temozón Norte, Mérida. Modelos Ceiba (1 recámara) y Chaká (2 recámaras), alberca infinity, gimnasio, rooftop y cowork. Entrega abril 2028.";
+// Link previews (WhatsApp, iMessage, social) need absolute URLs. Images come from scripts/build-brand.mjs.
+const abs = (path: string) => new URL(asset(path), Astro.site).href;
+const pageUrl = abs("/");
 ---
 
 <!doctype html>
@@ -17,7 +20,22 @@ const description =
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content={css(ESPRESSO)} />
-    <link rel="icon" href={asset("/favicon.ico")} />
+    <link rel="canonical" href={pageUrl} />
+    <link rel="icon" type="image/png" sizes="32x32" href={asset("/favicon-32.png")} />
+    <link rel="icon" type="image/png" sizes="192x192" href={asset("/icon-192.png")} />
+    <link rel="apple-touch-icon" href={asset("/apple-touch-icon.png")} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:site_name" content="Zentia Temozón Norte" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:image" content={abs("/og.jpg")} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Logotipo de Zentia sobre la fachada del edificio" />
+    <meta name="twitter:card" content="summary_large_image" />
     <Font cssVariable="--font-cormorant" preload />
     <Font cssVariable="--font-figtree" preload />
   </head>
