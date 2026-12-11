@@ -91,7 +91,9 @@ html {
 }
 @supports (animation-timeline: scroll()) {
   .fab-reveal {
-    animation: fab-in linear both;
+    animation-name: fab-in;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
     animation-timeline: scroll();
     animation-range: 55svh 70svh;
   }
@@ -139,10 +141,13 @@ p {
 @keyframes reveal {
   from { opacity: 0.25; translate: 0 24px; }
 }
+/* Longhands on purpose: Lightning CSS folds `animation` + `animation-timeline` into one shorthand that Chrome rejects. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .reveal {
-      animation: reveal linear both;
+      animation-name: reveal;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: view();
       animation-range: entry 20% cover 45%;
     }
@@ -159,7 +164,9 @@ p {
 }
 @supports (animation-timeline: scroll()) {
   .nav-scrolled {
-    animation: nav-scrolled linear both;
+    animation-name: nav-scrolled;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
     animation-timeline: scroll();
     animation-range: 0 24px;
   }
@@ -260,18 +267,24 @@ p {
 
 @supports (animation-timeline: view()) {
   .scene-zoom {
-    animation: scene-zoom linear both;
+    animation-name: scene-zoom;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
     animation-timeline: --scene;
     animation-range: contain 0% contain 100%;
   }
   .scene-lift {
-    animation: scene-lift linear both;
+    animation-name: scene-lift;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
     animation-timeline: --scene;
     animation-range: contain 25% contain 90%;
   }
   /* Image breaks settle while they cross the screen. */
   .break-zoom {
-    animation: break-zoom linear both;
+    animation-name: break-zoom;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
     animation-timeline: view();
     animation-range: cover 0% cover 100%;
   }
