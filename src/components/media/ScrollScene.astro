@@ -1,0 +1,23 @@
+---
+/**
+ * A section that pins its stage while you scroll through `length` (in svh). Children read the scroll progress
+ * from the CSS view timeline `--scene`, 0 → 1 across the pinned stretch (see the `scene-*` classes in global.css).
+ *
+ * This is the seat for scroll-scrubbed work: the 3D building rotation and the fly-in to the apartment replace
+ * the stage's media with a frame sequence driven by the same progress, without changing the section around it.
+ */
+interface Props {
+  id?: string;
+  /** Total height in svh; the stage stays pinned for (length − 100) svh. */
+  length?: number;
+  class?: string;
+}
+
+const { id, length = 100, class: className } = Astro.props;
+---
+
+<section id={id} class:list={["scroll-scene", className]} style={`--scene-length: ${length}svh`}>
+  <div class="scroll-scene-stage">
+    <slot />
+  </div>
+</section>

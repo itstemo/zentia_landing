@@ -1,0 +1,31 @@
+---
+import MediaView from "@/components/media/MediaView";
+import type { Media } from "@/lib/media";
+
+/**
+ * A full-width render between sections, settling from a slight zoom as it scrolls through (CSS view timeline).
+ * Takes any `Media`, so a break can later become a video or a pinned ScrollScene with a frame sequence.
+ */
+interface Props {
+  media: Media;
+  eyebrow: string;
+  title: string;
+}
+
+const { media, eyebrow, title } = Astro.props;
+---
+
+<figure class="relative h-[70svh] overflow-hidden bg-espresso md:h-[90svh]">
+  <div class="break-zoom absolute inset-0">
+    <MediaView media={media} sizes="100vw" tag={false} />
+  </div>
+  <span class="absolute top-4 left-4 rounded-full bg-black/35 px-3 py-1 text-[10px] tracking-[0.18em] text-sand/85 uppercase backdrop-blur-sm">
+    Imagen ilustrativa
+  </span>
+  <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent pt-24 pb-8 text-sand md:pb-12">
+    <div class="container-page">
+      <p class="text-xs tracking-[0.22em] text-sand/75 uppercase">{eyebrow}</p>
+      <p class="font-display mt-2 max-w-xl text-3xl leading-tight md:text-5xl">{title}</p>
+    </div>
+  </figcaption>
+</figure>

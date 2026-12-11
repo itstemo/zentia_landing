@@ -1,10 +1,11 @@
 ---
+import MediaView from "@/components/media/MediaView";
+import ScrollScene from "@/components/media/ScrollScene.astro";
 import Stat from "@/components/ui/Stat";
-import VisualSlot from "@/components/ui/VisualSlot";
 import WhatsAppButton from "@/components/ui/WhatsApp";
 import { DELIVERY, FROM_PRICE, UNITS } from "@/data/units";
 import { millions } from "@/lib/format";
-import { responsive } from "@/lib/images";
+import { responsiveImage } from "@/lib/images";
 import { WA_GENERAL } from "@/lib/whatsapp";
 import aerial from "@/assets/media/vista-aerea.jpg";
 
@@ -17,41 +18,48 @@ const FACTS = [
   [DELIVERY, "entrega"],
 ];
 
+// H1 in docs/PLAN.md: a slow push-in video replaces this render (kind "video"), then the fly-in sequence.
+const media = await responsiveImage(aerial, "Vista aérea de Zentia rodeado de vegetación en Temozón Norte");
+
 // Staggered entrance for the copy; the image is not faded so it can paint as the LCP right away.
 const delay = (ms: number) => `animation-delay: ${ms}ms`;
 ---
 
-<section id="top" class="pt-(--nav-h)">
-  <div class="container-page grid min-h-[calc(100svh-var(--nav-h))] grid-cols-1 items-center gap-10 py-12 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-    <div>
-      <p class="hero-in eyebrow" style={delay(80)}>Temozón Norte · Mérida, Yucatán</p>
-      <h1 class="hero-in title-caps mt-5 text-5xl md:text-7xl" style={delay(160)}>
-        Zentia
-        <span class="mt-3 block text-2xl tracking-[0.3em] text-ink-soft md:text-3xl">Living community</span>
-      </h1>
-      <p class="hero-in mt-6 max-w-md text-lg leading-relaxed text-ink-soft" style={delay(260)}>
-        Un exclusivo desarrollo de {UNITS.length} departamentos en el corazón de Temozón Norte, una de las zonas más
-        prestigiosas y con mayor plusvalía de Mérida. Lujo, naturaleza y sustentabilidad en armonía.
-      </p>
-      <div class="hero-in mt-8 flex flex-wrap items-center gap-3" style={delay(360)}>
-        <WhatsAppButton message={WA_GENERAL} source="hero">Quiero información</WhatsAppButton>
-        <a href="#precios" class="rounded-full border border-ink/30 px-6 py-3 text-sm transition-colors hover:bg-sand-2">Ver precios</a>
-      </div>
-      <dl class="hero-in mt-10 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-6" style={delay(460)}>
-        {FACTS.map(([value, label]) => <Stat value={value} label={label} />)}
-      </dl>
-      <ul class="hero-in mt-6 flex flex-wrap gap-2" style={delay(560)}>
-        {AMENITIES.map((a) => <li class="rounded-full border border-line px-3 py-1 text-xs text-ink-soft">{a}</li>)}
-      </ul>
-    </div>
-    <div class="aspect-[4/5] overflow-hidden rounded-2xl md:aspect-[5/6]">
-      <VisualSlot
-        visual="H1 · Video en loop: acercamiento lento a la vista aérea (luego, toma de dron)"
-        source="Vista Aerea.png"
-        image={await responsive(aerial)}
-        alt="Vista aérea de Zentia rodeado de vegetación en Temozón Norte"
-        eager
-      />
+<!-- Full-screen aerial with the copy over it. While pinned, the image pushes in and the copy lifts away. -->
+<ScrollScene id="top" length={160} class="pt-(--nav-h)">
+  <div class="hero-settle absolute inset-0">
+    <div class="scene-zoom absolute inset-0">
+      <MediaView media={media} sizes="100vw" eager tag={false} />
     </div>
   </div>
-</section>
+  <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/0"></div>
+  <span class="absolute top-4 right-4 rounded-full bg-black/35 px-3 py-1 text-[10px] tracking-[0.18em] text-sand/85 uppercase backdrop-blur-sm">
+    Imagen ilustrativa
+  </span>
+  <div class="scene-lift absolute inset-x-0 bottom-0 pb-10 text-sand md:pb-16">
+    <div class="container-page">
+      <p class="hero-in text-xs tracking-[0.22em] text-sand/80 uppercase" style={delay(80)}>Temozón Norte · Mérida, Yucatán</p>
+      <h1 class="hero-in title-caps mt-4 text-6xl md:text-8xl" style={delay(160)}>
+        Zentia
+        <span class="mt-3 block text-2xl tracking-[0.3em] text-sand/85 md:text-3xl">Living community</span>
+      </h1>
+      <p class="hero-in mt-5 max-w-lg text-base leading-relaxed text-sand/85 md:text-lg" style={delay(260)}>
+        {UNITS.length} departamentos en el corazón de Temozón Norte, una de las zonas con mayor plusvalía de Mérida. Lujo,
+        naturaleza y sustentabilidad en armonía.
+      </p>
+      <div class="hero-in mt-7 flex flex-wrap items-center gap-3" style={delay(360)}>
+        <WhatsAppButton message={WA_GENERAL} source="hero">Quiero información</WhatsAppButton>
+        <a href="#precios" class="rounded-full border border-sand/50 px-6 py-3 text-sm transition-colors hover:bg-sand/10">Ver precios</a>
+      </div>
+    </div>
+  </div>
+</ScrollScene>
+
+<div class="container-page pt-12 md:pt-16">
+  <dl class="grid grid-cols-2 gap-x-6 gap-y-5 md:grid-cols-4">
+    {FACTS.map(([value, label]) => <Stat value={value} label={label} />)}
+  </dl>
+  <ul class="mt-8 flex flex-wrap gap-2">
+    {AMENITIES.map((a) => <li class="rounded-full border border-line px-3 py-1 text-xs text-ink-soft">{a}</li>)}
+  </ul>
+</div>

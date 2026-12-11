@@ -31,7 +31,7 @@ export default defineConfig({
   vite: { plugins: [tailwindcss(), maplibreWorkerInDev] },
   // Free stand-ins for the brochure fonts (AQRADA, Avenir LT Pro), self-hosted at build time.
   fonts: [
-    { provider: fontProviders.google(), name: "Cormorant", cssVariable: "--font-cormorant", weights: ["500"], fallbacks: ["Georgia", "serif"] },
+    { provider: fontProviders.google(), name: "Cormorant", cssVariable: "--font-cormorant", weights: ["500"], styles: ["normal", "italic"], fallbacks: ["Georgia", "serif"] },
     { provider: fontProviders.google(), name: "Figtree", cssVariable: "--font-figtree", weights: ["400", "500"], fallbacks: ["system-ui", "sans-serif"] },
   ],
 });

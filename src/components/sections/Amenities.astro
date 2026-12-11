@@ -2,7 +2,7 @@
 import SectionHeader from "@/components/ui/SectionHeader";
 import SplitScroll, { type Step } from "@/components/ui/SplitScroll";
 import WhatsAppButton from "@/components/ui/WhatsApp";
-import { responsive } from "@/lib/images";
+import { responsiveImage } from "@/lib/images";
 import { WA_VISIT } from "@/lib/whatsapp";
 import alberca from "@/assets/media/alberca.jpg";
 import cowork from "@/assets/media/cowork.jpg";
@@ -17,8 +17,7 @@ const steps: Step[] = [
     text: "Nada con la vista abierta del norte de Mérida y asoléate en el camastro al atardecer.",
     visual: "A1 · Recorrido lento a lo largo de la alberca",
     source: "Amenidades/Terraza.png",
-    image: await responsive(alberca),
-    alt: "Alberca infinity en la terraza con vista a la selva",
+    media: await responsiveImage(alberca, "Alberca infinity en la terraza con vista a la selva"),
   },
   {
     key: "terraza",
@@ -26,8 +25,7 @@ const steps: Step[] = [
     text: "Un espacio para reunirte con amigos y familia sin salir de casa.",
     visual: "A2 · Paneo por la terraza social",
     source: "Brochure: Terraza social",
-    image: await responsive(terraza),
-    alt: "Terraza social con comedor, barra y salas",
+    media: await responsiveImage(terraza, "Terraza social con comedor, barra y salas"),
   },
   {
     key: "rooftop",
@@ -56,8 +54,7 @@ const steps: Step[] = [
     text: "Trabaja cerca de casa en un espacio pensado para concentrarte.",
     visual: "A6 · Paneo por el cowork",
     source: "Brochure: Cowork",
-    image: await responsive(cowork),
-    alt: "Cowork con sala, libreros y mesa de juntas",
+    media: await responsiveImage(cowork, "Cowork con sala, libreros y mesa de juntas"),
   },
   {
     key: "servicios",
@@ -65,8 +62,7 @@ const steps: Step[] = [
     text: "Acceso QR, elevador, recepción de paquetería, ducto de basura, caseta de vigilancia y CCTV.",
     visual: "A7 · Llegada al lobby",
     source: "Fachada 2.png",
-    image: await responsive(fachada),
-    alt: "Fachada y acceso de Zentia",
+    media: await responsiveImage(fachada, "Fachada y acceso de Zentia"),
   },
   {
     key: "estacionamiento",
@@ -80,7 +76,7 @@ const steps: Step[] = [
 
 <section id="amenidades" class="section-y">
   <div class="container-page">
-    <SectionHeader eyebrow="Amenidades" title="Todo dentro del edificio" />
+    <SectionHeader eyebrow="Amenidades" title="Todo dentro del edificio" accent="para vivir sin salir de casa" />
   </div>
   <SplitScroll client:visible steps={steps} />
   <div class="container-page flex flex-col items-start gap-4 pt-6 md:flex-row md:items-center md:justify-between">
