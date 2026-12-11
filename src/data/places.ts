@@ -2,7 +2,7 @@ import lot from "./lot.json";
 import placeList from "./places.json";
 import routes from "./routes.json";
 
-// TODO: lot.json is approximate (~0.5 km north of Plaza La Isla). Set the real pin, then run
+// lot.json is the lot's pin (set from the owner's map, Dec 2026). After changing it, run
 // `node scripts/build-routes.mjs` to regenerate routes.json.
 export type LngLat = [number, number];
 
