@@ -1,6 +1,4 @@
-"use client";
-
-import { trackWhatsApp, waLink, type WhatsAppSource } from "@/lib/whatsapp";
+import { waLink, type WhatsAppSource } from "@/lib/whatsapp";
 
 export function WhatsAppIcon({ className = "h-4 w-4" }: { className?: string }) {
   return (
@@ -19,9 +17,9 @@ type LinkProps = {
   "aria-label"?: string;
 };
 
-/** Unstyled wa.me link that reports the click. */
+/** Unstyled wa.me link; `data-wa` lets the page-wide listener in Layout.astro report the click. */
 export function WhatsAppLink({ message, source, unit, ...rest }: LinkProps) {
-  return <a href={waLink(message)} target="_blank" rel="noopener noreferrer" onClick={() => trackWhatsApp(source, unit)} {...rest} />;
+  return <a href={waLink(message)} target="_blank" rel="noopener noreferrer" data-wa={source} data-wa-unit={unit} {...rest} />;
 }
 
 const SIZE = { md: "px-6 py-3 text-sm", sm: "px-4 py-2 text-xs" };

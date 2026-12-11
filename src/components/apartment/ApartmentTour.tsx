@@ -1,8 +1,7 @@
-"use client";
-
 import { useState } from "react";
 import SectionHeader from "@/components/ui/SectionHeader";
 import SplitScroll, { type Step } from "@/components/ui/SplitScroll";
+import type { Img } from "@/components/ui/VisualSlot";
 import Stat from "@/components/ui/Stat";
 import ToggleGroup from "@/components/ui/ToggleGroup";
 import WhatsAppButton from "@/components/ui/WhatsApp";
@@ -10,19 +9,26 @@ import { MODELS, UNITS, totalM2, type ModelId } from "@/data/units";
 import { money } from "@/lib/format";
 import { unitMessage } from "@/lib/whatsapp";
 
-// TODO: confirm which renders belong to which model (the Drive folders look swapped).
-// ISO 1.jpg is over the Drive connector's 10 MB limit; add /media/ceiba-iso.jpg by hand.
-const RENDERS: Record<ModelId, { iso: string; sala: string; isoSrc?: string; salaSrc: string }> = {
-  ceiba: { iso: "ISO 1.jpg", sala: "DEPA TIPO 1 -SALA.jpg", salaSrc: "/media/ceiba-sala.jpg" },
-  chaka: { iso: "ISO 2.jpg", sala: "DEPA TIPO 2 -SALA.jpg", isoSrc: "/media/chaka-iso.jpg", salaSrc: "/media/chaka-sala.jpg" },
+// Drive file names, shown on placeholders. TODO: confirm which renders belong to which model (the folders look swapped).
+const SOURCES: Record<ModelId, { iso: string; sala: string }> = {
+  ceiba: { iso: "ISO 1.jpg", sala: "DEPA TIPO 1 -SALA.jpg" },
+  chaka: { iso: "ISO 2.jpg", sala: "DEPA TIPO 2 -SALA.jpg" },
 };
+
+export interface TourImages {
+  aerial: Img;
+  facade: Img;
+  models: Record<ModelId, { iso?: Img; sala?: Img }>;
+}
 
 const MODEL_OPTIONS = Object.values(MODELS).map((m) => ({ value: m.id, label: `${m.name} · ${m.bedrooms} rec.` }));
 
-export default function Apartment() {
+/** Model switch, the building-to-living-room scroll steps, and the availability list for that model. */
+export default function ApartmentTour({ images }: { images: TourImages }) {
   const [modelId, setModelId] = useState<ModelId>("ceiba");
   const m = MODELS[modelId];
-  const r = RENDERS[modelId];
+  const r = SOURCES[modelId];
+  const img = images.models[modelId];
   const units = UNITS.filter((u) => u.model === modelId);
   const free = units.filter((u) => u.status === "libre");
 
@@ -34,14 +40,14 @@ export default function Apartment() {
       text: `${units.length} departamentos de este modelo, del nivel 1 al ${Math.max(...units.map((u) => u.floor))}.`,
       visual: "F1–F2 · Vuelo desde Mérida hasta la vista aérea del edificio",
       source: "Mapa 3D + Vista Aerea.png",
-      src: "/media/vista-aerea.jpg",
+      image: images.aerial,
       alt: "Vista aérea del edificio",
     },
     {
       key: "fachada",
       visual: "F2 · De la vista aérea a la fachada",
       source: "Vista Aerea.png → Fachada 2.png",
-      src: "/media/fachada-2.jpg",
+      image: images.facade,
       alt: "Fachada de Zentia sobre la avenida",
       children: (
         <dl className="mt-4 flex flex-wrap gap-10">
@@ -55,7 +61,7 @@ export default function Apartment() {
       key: "iso",
       visual: `F3 · De la fachada al corte isométrico del modelo ${m.name}`,
       source: `Fachada → ${r.iso}`,
-      src: r.isoSrc,
+      image: img.iso,
       alt: `Isométrico del modelo ${m.name}`,
       children: (
         <dl className="mt-4 flex flex-wrap gap-10">
@@ -70,7 +76,7 @@ export default function Apartment() {
       title: "Distribución",
       visual: "F4 · Del isométrico a la sala, luego vista 360°",
       source: `${r.iso} → ${r.sala}`,
-      src: r.salaSrc,
+      image: img.sala,
       alt: `Sala y comedor del modelo ${m.name}`,
       children: (
         <ul className="mt-4 grid max-w-sm grid-cols-2 gap-x-6 gap-y-2 text-ink-soft">
@@ -85,7 +91,7 @@ export default function Apartment() {
   ];
 
   return (
-    <section id="departamentos">
+    <>
       <div className="container-page flex flex-col gap-6 pt-24 pb-10 md:flex-row md:items-end md:justify-between">
         <SectionHeader eyebrow="Departamentos" title="Dos modelos, un mismo estilo de vida" />
         <ToggleGroup label="Modelo" hideLabel value={modelId} options={MODEL_OPTIONS} onChange={setModelId} />
@@ -126,6 +132,6 @@ export default function Apartment() {
           ))}
         </ul>
       </div>
-    </section>
+    </>
   );
 }

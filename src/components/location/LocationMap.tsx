@@ -1,8 +1,7 @@
-"use client";
-
 import { useEffect, useMemo, useState } from "react";
 import Map, { Marker, NavigationControl, useControl } from "react-map-gl/maplibre";
 import { setWorkerUrl } from "maplibre-gl";
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { MapboxOverlay, type MapboxOverlayProps } from "@deck.gl/mapbox";
 import { PathLayer, ScatterplotLayer } from "@deck.gl/layers";
@@ -13,8 +12,8 @@ import { TEAL } from "@/lib/palette";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { CATEGORY_COLOR } from "./categoryColors";
 
-// Copied to /public by scripts/copy-maplibre-worker.mjs (postinstall); Turbopack can't bundle it.
-setWorkerUrl(asset("/maplibre/maplibre-gl-worker.mjs"));
+// Builds emit the worker as its own file; dev serves it raw (see maplibreWorkerInDev in astro.config.mjs).
+setWorkerUrl(import.meta.env.DEV ? "/maplibre-gl-worker.mjs" : workerUrl);
 
 const ROUTE_MS = 700;
 // White casing under the teal line.

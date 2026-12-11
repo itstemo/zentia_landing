@@ -1,5 +1,3 @@
-"use client";
-
 type Option<T> = { value: T; label: string };
 
 const STYLES = {

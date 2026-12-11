@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef, useState } from "react";
 import VisualSlot, { type Visual } from "@/components/ui/VisualSlot";
 
@@ -39,7 +37,7 @@ export default function SplitScroll({ steps }: { steps: Step[] }) {
         {steps.map((s, i) => (
           <li key={s.key} className="flex min-h-[75vh] flex-col justify-center py-10 md:min-h-[85vh]">
             <div className="mb-6 aspect-[4/3] overflow-hidden rounded-2xl md:hidden">
-              <VisualSlot visual={s.visual} source={s.source} src={s.src} alt={s.alt} />
+              <VisualSlot visual={s.visual} source={s.source} image={s.image} alt={s.alt} />
             </div>
             <div className="reveal">
               <p className="eyebrow tabular-nums">
@@ -61,7 +59,7 @@ export default function SplitScroll({ steps }: { steps: Step[] }) {
                 aria-hidden={i !== active}
                 className={`absolute inset-0 transition-[opacity,scale] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${i === active ? "" : "scale-[1.04] opacity-0"}`}
               >
-                <VisualSlot visual={s.visual} source={s.source} src={s.src} alt={s.alt} />
+                <VisualSlot visual={s.visual} source={s.source} image={s.image} alt={s.alt} />
               </div>
             ))}
             <div className="absolute right-4 bottom-4 flex gap-1.5" aria-hidden>

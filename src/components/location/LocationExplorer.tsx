@@ -1,7 +1,4 @@
-"use client";
-
-import { useState } from "react";
-import dynamic from "next/dynamic";
+import { lazy, Suspense, useState, useSyncExternalStore } from "react";
 import ToggleGroup from "@/components/ui/ToggleGroup";
 import WhatsAppButton from "@/components/ui/WhatsApp";
 import { CATEGORY_LABEL, PLACES, type Category, type Place } from "@/data/places";
@@ -9,10 +6,10 @@ import { css } from "@/lib/palette";
 import { WA_VISIT } from "@/lib/whatsapp";
 import { CATEGORY_COLOR } from "./categoryColors";
 
-const LocationMap = dynamic(() => import("./LocationMap"), {
-  ssr: false,
-  loading: () => <div className="h-full w-full animate-pulse bg-sand-2" aria-label="Cargando mapa" />,
-});
+// MapLibre needs the browser: load it only on the client, in its own chunk.
+const LocationMap = lazy(() => import("./LocationMap"));
+const MapLoading = () => <div className="h-full w-full animate-pulse bg-sand-2" aria-label="Cargando mapa" />;
+const noop = () => () => {};
 
 const FILTERS = [
   { value: "all" as const, label: "Todos" },
@@ -26,6 +23,7 @@ function Dot({ place }: { place: Place }) {
 const distance = (p: Place) => `${p.km} km · ≈${p.min} min en auto`;
 
 export default function LocationExplorer() {
+  const isClient = useSyncExternalStore(noop, () => true, () => false);
   const [filter, setFilter] = useState<Category | "all">("all");
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -68,7 +66,13 @@ export default function LocationExplorer() {
 
         {/* Fixed height on mobile; fills the row on desktop. */}
         <div className="relative h-[60vh] min-h-[360px] overflow-hidden rounded-2xl border border-line bg-sand-2 lg:h-auto lg:flex-1">
-          <LocationMap places={visible} active={active} onHover={setHoverId} onSelect={setSelectedId} />
+          {isClient ? (
+            <Suspense fallback={<MapLoading />}>
+              <LocationMap places={visible} active={active} onHover={setHoverId} onSelect={setSelectedId} />
+            </Suspense>
+          ) : (
+            <MapLoading />
+          )}
           {active && (
             <div className="pointer-events-none absolute bottom-8 left-3 max-w-[16rem] rounded-xl bg-sand/95 px-4 py-3 text-xs text-ink-soft shadow-lg ring-1 ring-line backdrop-blur">
               <div className="flex items-center gap-2">

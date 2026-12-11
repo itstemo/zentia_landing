@@ -1,6 +1,3 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import WhatsAppButton from "@/components/ui/WhatsApp";
 import { WA_GENERAL } from "@/lib/whatsapp";
 
@@ -11,21 +8,10 @@ const LINKS = [
   ["#precios", "Precios"],
 ] as const;
 
+/** Fixed top bar; `.nav-scrolled` (global.css) adds the blur and divider once the page scrolls. */
 export default function Nav() {
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 24);
-    on();
-    window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
-  }, []);
-
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-40 transition-[background-color,box-shadow] duration-300 ${
-        scrolled ? "bg-sand/90 shadow-[0_1px_0_var(--color-line)] backdrop-blur-md" : "bg-sand"
-      }`}
-    >
+    <header className="nav-scrolled fixed inset-x-0 top-0 z-40 bg-sand">
       <nav className="container-page flex h-16 items-center justify-between">
         <a href="#top" className="flex items-baseline gap-2" aria-label="Zentia, inicio">
           <span className="font-display text-2xl leading-none tracking-[0.18em] uppercase">Zentia</span>

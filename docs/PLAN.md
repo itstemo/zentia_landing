@@ -50,32 +50,35 @@ Tokens live in `@theme` in `src/app/globals.css`; the few colors JS needs (deck.
 
 ## Code map
 
-- `src/app/page.tsx`: section order. `layout.tsx`: fonts, metadata.
+Astro 7, static output (`dist/`). Sections are rendered to HTML at build time; only four parts hydrate as React islands (`client:visible`): `LocationExplorer`, the amenities `SplitScroll`, `ApartmentTour` and `PriceTable`. React components used without a `client:` directive ship no JS. The Next.js version is kept on the `nextjs-reference` branch.
+
+- `src/pages/index.astro`: section order. `src/layouts/Layout.astro`: head, fonts (Astro fonts API, self-hosted), and the page-wide WhatsApp click listener.
+- `src/components/sections/*.astro`: one per section; they load images and pass data to islands.
 - `src/data/units.ts`: models, the 36 units, derived `AVAILABLE` / `FROM_PRICE` / `FLOORS`, `totalM2()` (interior + terrace) and the payment `PLAN`. Every section reads from here.
 - `src/data/lot.json`, `places.json`, `routes.json`: lot pin, map places, and driving km/min/route per place. Regenerate routes with `node scripts/build-routes.mjs` after changing the lot or places.
 - `public/map-style.json`: OpenFreeMap Positron recolored warm, baked by `node scripts/build-map-style.mjs`.
-- `src/lib/whatsapp.ts`: `waLink()`, the message templates (`WA_GENERAL`, `WA_VISIT`, `unitMessage()`), `trackWhatsApp()` (dispatches `zentia:whatsapp` events; wire to analytics).
+- `src/lib/whatsapp.ts`: `waLink()` and the message templates (`WA_GENERAL`, `WA_VISIT`, `unitMessage()`). Links carry `data-wa="<source>"`; `Layout.astro` turns clicks into `zentia:whatsapp` events (wire to analytics).
 - `src/components/ui/`: `WhatsApp` (link, button, icon), `ToggleGroup` (all filters and the model switch), `SectionHeader`, `Stat`, `VisualSlot`, `SplitScroll`.
 - `SplitScroll`: copy steps left, sticky visual right, active step via IntersectionObserver; copy fades up with CSS scroll-driven animation (`.reveal`). This is where the scroll-scrubbed image sequences plug in.
-- `src/components/ui/VisualSlot.tsx`: shows a render via `next/image` when `src` is set (with an "Imagen ilustrativa" tag), else the "visual pendiente" placeholder.
-- `public/media/*.jpg`: renders resized to 2400 px wide, JPEG q78 (`sips`). Drive files over 10 MB can't be pulled through the connector.
-- `src/components/location/*`: map (react-map-gl/maplibre + deck.gl `MapboxOverlay` for pins and the route; the Zentia pin is a MapLibre `Marker` pulsed in CSS). It only animates for 700 ms while a route draws. The MapLibre worker is copied to `public/maplibre/` by `npm postinstall` because Turbopack breaks the bundled worker.
+- `src/assets/media/*.jpg`: renders (2400 px masters). `src/lib/images.ts` emits each as WebP at 640/1024/1600/2400 px at build time; `VisualSlot` renders the `srcset`. Drive files over 10 MB can't be pulled through the connector.
+- `src/components/location/*`: map (react-map-gl/maplibre + deck.gl `MapboxOverlay` for pins and the route; the Zentia pin is a MapLibre `Marker` pulsed in CSS). It only animates for 700 ms while a route draws. The MapLibre worker is bundled as its own file in builds; in dev a small middleware in `astro.config.mjs` serves it raw.
 - `src/components/prices/*`: table, payment plan. When prices move to a Google Sheet, load it in `src/data/units.ts` so every section updates together.
+- `.github/workflows/pages.yml`: builds with `BASE_PATH=/zentia_landing` and deploys `dist/` to GitHub Pages on push to `main`.
 
-Run: `npm install && npm run dev` (port 3000). Build: `npm run build`.
+Run: `npm install && npm run dev` (port 3000). Check: `npm run check`. Build: `npm run build`.
 
 ## Status
 
 | Item | Status | PR |
 | --- | --- | --- |
-| Repo, Next.js 16 scaffold, Tailwind v4 | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
+| Repo, scaffold (Next.js 16, then migrated to Astro 7), Tailwind v4 | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Brochure palette and font stand-ins | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 1 hero (text + visual slot) | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 2 map with animated routes | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 3 amenities scroll scaffold | Done (placeholders) | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 4 apartment scroll + availability list | Done (placeholders, plans disabled) | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 5 prices + payment plan | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
-| Real renders in `public/media` (hero, alberca, terraza social, cowork, acceso, aerial, façade, Chaká cutaway, both living rooms) | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
+| Real renders in `src/assets/media` (hero, alberca, terraza social, cowork, acceso, aerial, façade, Chaká cutaway, both living rooms) | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Renders still missing: Ceiba cutaway (`ISO 1.jpg`, over the 10 MB connector limit), rooftop, asadores, gimnasio, estacionamiento (12 MB) | To do: download by hand or use brochure pages | |
 | AI shots round 1 (H1, A1–A8, F1–F5, P1) | To do | |
 | Scroll-scrubbed image sequence player in `SplitScroll` | To do | |
@@ -84,7 +87,7 @@ Run: `npm install && npm run dev` (port 3000). Build: `npm run build`.
 | Analytics for WhatsApp clicks | To do | |
 | Real WhatsApp number (`NEXT_PUBLIC_WHATSAPP_NUMBER`) | Blocked: number needed | |
 | Exact lot coordinates (`ZENTIA` in places.ts) | Blocked: pin needed | |
-| Deploy (Vercel or Cloudflare via OpenNext) | To do | |
+| GitHub Pages config and workflow (`itstemo.github.io/zentia_landing`) | Done, not live: needs merge to `main` and Pages enabled (private repo needs a paid plan, or make it public) | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Drone footage, 3D models | Waiting on assets | |
 
 ## AI media plan
@@ -131,6 +134,7 @@ Rules: every clip starts and ends on a real render; 1080p+, 24–30 fps, no audi
 
 ## Log
 
+- **2026-12-10** · Migrated from Next.js to Astro 7 (static, React islands); the Next.js version stays on the `nextjs-reference` branch. Same markup and look, checked side by side at 1280×800 and 375×812. Island JS on load went from 188 KB to about 75 KB gzipped, and renders are now WebP at 640–2400 px (a phone downloads 40–70 KB per render instead of about 600 KB). Added GitHub Pages workflow; the static build was tested under `/zentia_landing/`. PR: [#1](https://github.com/itstemo/zentia_landing/pull/1)
 - **2026-12-10** · Cleanup after an adversarial review: removed GSAP, Lenis and @deck.gl/react; shared `ToggleGroup`, `WhatsAppButton`, `SectionHeader`, `Stat`, `container-page`; one source for units, payment plan and WhatsApp messages; tokens renamed (espresso, teal); map stops re-rendering every frame, style baked to `public/map-style.json`, routes reproducible by script. Fixed: map blank on mobile (0 px height), stray class `}` in nav, Location misaligned, m² totals inconsistent, fake tab semantics. Checked in the browser at 1280×800 and 375×812. PR: [#1](https://github.com/itstemo/zentia_landing/pull/1)
 - **2026-12-10** · Added 8 renders from Drive to the hero, amenities and apartment slots; checked in the browser. PR: [#1](https://github.com/itstemo/zentia_landing/pull/1)
 - **2026-12-10** · Repo created, scaffold and all five sections built with placeholders; map and prices tested in the browser (desktop 1280×800 and mobile 375×812). PR: [#1](https://github.com/itstemo/zentia_landing/pull/1)

@@ -78,6 +78,22 @@ html {
   }
 }
 
+/* Nav: translucent with a divider once the page scrolls (scroll-driven, no JS). */
+@keyframes nav-scrolled {
+  to {
+    background-color: rgb(235 230 223 / 0.9);
+    box-shadow: 0 1px 0 var(--color-line);
+    backdrop-filter: blur(12px);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .nav-scrolled {
+    animation: nav-scrolled linear both;
+    animation-timeline: scroll();
+    animation-range: 0 24px;
+  }
+}
+
 /* Placeholder for visuals not produced yet, with a slow sheen so it reads as "animation goes here". */
 .render-placeholder {
   overflow: hidden;

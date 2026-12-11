@@ -1,0 +1,23 @@
+---
+import ApartmentTour, { type TourImages } from "@/components/apartment/ApartmentTour";
+import { responsive } from "@/lib/images";
+import aerial from "@/assets/media/vista-aerea.jpg";
+import ceibaSala from "@/assets/media/ceiba-sala.jpg";
+import chakaIso from "@/assets/media/chaka-iso.jpg";
+import chakaSala from "@/assets/media/chaka-sala.jpg";
+import facade from "@/assets/media/fachada-2.jpg";
+
+// ISO 1.jpg (Ceiba cutaway) is over the Drive connector's 10 MB limit; add it to src/assets/media by hand.
+const images: TourImages = {
+  aerial: await responsive(aerial),
+  facade: await responsive(facade),
+  models: {
+    ceiba: { sala: await responsive(ceibaSala) },
+    chaka: { iso: await responsive(chakaIso), sala: await responsive(chakaSala) },
+  },
+};
+---
+
+<section id="departamentos">
+  <ApartmentTour client:visible images={images} />
+</section>

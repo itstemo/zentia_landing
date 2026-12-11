@@ -1,5 +1,3 @@
-"use client";
-
 import { useId, useState } from "react";
 import ToggleGroup from "@/components/ui/ToggleGroup";
 import { FLOORS, MODELS, UNITS, totalM2, type ModelId, type Status } from "@/data/units";
