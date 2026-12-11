@@ -87,7 +87,7 @@ Run: `npm install && npm run dev` (port 3000). Check: `npm run check`. Build: `n
 | Analytics for WhatsApp clicks | To do | |
 | Real WhatsApp number (`NEXT_PUBLIC_WHATSAPP_NUMBER`) | Blocked: number needed | |
 | Exact lot coordinates (`ZENTIA` in places.ts) | Blocked: pin needed | |
-| GitHub Pages config and workflow (`itstemo.com/zentia_landing`) | Done; repo made public and Pages enabled. Goes live when this PR merges to `main` | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
+| GitHub Pages config and workflow (`itstemo.com/zentia_landing`) | Live at https://itstemo.com/zentia_landing/ (deploys on every push to `main`) | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Drone footage, 3D models | Waiting on assets | |
 
 ## AI media plan
@@ -134,6 +134,7 @@ Rules: every clip starts and ends on a real render; 1080p+, 24–30 fps, no audi
 
 ## Log
 
+- **2026-12-10** · Repo made public, PR #1 merged, site live at https://itstemo.com/zentia_landing/. CI moved to Node 26 LTS (`.nvmrc`) and the latest Pages actions.
 - **2026-12-10** · Migrated from Next.js to Astro 7 (static, React islands); the Next.js version stays on the `nextjs-reference` branch. Same markup and look, checked side by side at 1280×800 and 375×812. Island JS on load went from 188 KB to about 75 KB gzipped, and renders are now WebP at 640–2400 px (a phone downloads 40–70 KB per render instead of about 600 KB). Added GitHub Pages workflow; the static build was tested under `/zentia_landing/`. PR: [#1](https://github.com/itstemo/zentia_landing/pull/1)
 - **2026-12-10** · Cleanup after an adversarial review: removed GSAP, Lenis and @deck.gl/react; shared `ToggleGroup`, `WhatsAppButton`, `SectionHeader`, `Stat`, `container-page`; one source for units, payment plan and WhatsApp messages; tokens renamed (espresso, teal); map stops re-rendering every frame, style baked to `public/map-style.json`, routes reproducible by script. Fixed: map blank on mobile (0 px height), stray class `}` in nav, Location misaligned, m² totals inconsistent, fake tab semantics. Checked in the browser at 1280×800 and 375×812. PR: [#1](https://github.com/itstemo/zentia_landing/pull/1)
 - **2026-12-10** · Added 8 renders from Drive to the hero, amenities and apartment slots; checked in the browser. PR: [#1](https://github.com/itstemo/zentia_landing/pull/1)
