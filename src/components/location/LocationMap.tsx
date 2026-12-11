@@ -8,12 +8,13 @@ import { MapboxOverlay, type MapboxOverlayProps } from "@deck.gl/mapbox";
 import { PathLayer, ScatterplotLayer } from "@deck.gl/layers";
 import type { Color } from "@deck.gl/core";
 import { PLACES, ZENTIA, type LngLat, type Place } from "@/data/places";
+import { asset } from "@/lib/asset";
 import { TEAL } from "@/lib/palette";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { CATEGORY_COLOR } from "./categoryColors";
 
 // Copied to /public by scripts/copy-maplibre-worker.mjs (postinstall); Turbopack can't bundle it.
-setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
+setWorkerUrl(asset("/maplibre/maplibre-gl-worker.mjs"));
 
 const ROUTE_MS = 700;
 // White casing under the teal line.
@@ -131,7 +132,7 @@ export default function LocationMap({ places, active, onHover, onSelect }: Props
 
   return (
     <Map
-      mapStyle="/map-style.json"
+      mapStyle={asset("/map-style.json")}
       initialViewState={{ bounds: BOUNDS, fitBoundsOptions: { padding: { top: 60, bottom: 60, left: 50, right: 50 } } }}
       cooperativeGestures
       locale={{

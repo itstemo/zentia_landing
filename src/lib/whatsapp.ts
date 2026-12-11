@@ -2,7 +2,7 @@ import { MODELS, totalM2, type Unit } from "@/data/units";
 import { money } from "@/lib/format";
 
 // TODO: set NEXT_PUBLIC_WHATSAPP_NUMBER (country code + number, digits only, e.g. 5299XXXXXXXX).
-const NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "520000000000";
+const NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "520000000000";
 
 export type WhatsAppSource = "nav" | "fab" | "hero" | "ubicacion" | "amenidades" | "departamentos" | "precios";
 

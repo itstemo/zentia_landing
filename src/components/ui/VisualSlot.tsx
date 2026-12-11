@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { asset } from "@/lib/asset";
 
 export interface Visual {
   /** The shot planned for this slot (id + description, see docs/PLAN.md). */
@@ -26,7 +27,7 @@ export default function VisualSlot({ visual, source, src, alt = "", preload = fa
   return (
     <div className="relative h-full w-full">
       <Image
-        src={src}
+        src={asset(src)}
         alt={alt}
         fill
         preload={preload}
