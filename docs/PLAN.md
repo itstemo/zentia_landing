@@ -64,13 +64,13 @@ Run: `npm install && npm run dev` (port 3000). Build: `npm run build`.
 
 | Item | Status | PR |
 | --- | --- | --- |
-| Repo, Next.js 16 scaffold, Tailwind v4 | Done | PR_LINK |
-| Brochure palette and font stand-ins | Done | PR_LINK |
-| Section 1 hero (text + visual slot) | Done | PR_LINK |
-| Section 2 map with animated routes | Done | PR_LINK |
-| Section 3 amenities scroll scaffold | Done (placeholders) | PR_LINK |
-| Section 4 apartment scroll + availability list | Done (placeholders, plans disabled) | PR_LINK |
-| Section 5 prices + payment plan | Done | PR_LINK |
+| Repo, Next.js 16 scaffold, Tailwind v4 | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
+| Brochure palette and font stand-ins | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
+| Section 1 hero (text + visual slot) | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
+| Section 2 map with animated routes | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
+| Section 3 amenities scroll scaffold | Done (placeholders) | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
+| Section 4 apartment scroll + availability list | Done (placeholders, plans disabled) | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
+| Section 5 prices + payment plan | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Copy real renders into `public/media` and pass `src` | To do | |
 | AI shots round 1 (H1, A1–A8, F1–F5, P1) | To do | |
 | Scroll-scrubbed image sequence player in `SplitScroll` | To do | |
@@ -124,4 +124,4 @@ Rules: every clip starts and ends on a real render; 1080p+, 24–30 fps, no audi
 
 ## Log
 
-- **2026-12-10** · Repo created, scaffold and all five sections built with placeholders; map and prices tested in the browser (desktop 1280×800 and mobile 375×812). PR: PR_LINK
+- **2026-12-10** · Repo created, scaffold and all five sections built with placeholders; map and prices tested in the browser (desktop 1280×800 and mobile 375×812). PR: [#1](https://github.com/itstemo/zentia_landing/pull/1)
