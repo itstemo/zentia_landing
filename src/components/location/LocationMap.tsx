@@ -34,21 +34,27 @@ function boundsOf(points: LngLat[]): Bounds {
 }
 
 // Desktop frames every place. Phones start on Zentia and its closest places, so near pins don't pile up,
-// and frame each route as it is picked.
+// and frame each route as it is picked. A category filter frames that category's places on both.
 const ALL_BOUNDS = boundsOf([ZENTIA, ...PLACES.map((p) => p.coords)]);
 const NEAR_KM = 4.5;
 const NEAR_BOUNDS = boundsOf([ZENTIA, ...PLACES.filter((p) => p.km <= NEAR_KM).map((p) => p.coords)]);
 const PADDING = { top: 60, bottom: 60, left: 50, right: 50 };
 const PHONE = "(max-width: 1023px)"; // matches Tailwind's lg breakpoint
 
-/** On phones, move the camera to the picked route, or back to the start view when nothing is picked. */
-function usePhoneCamera(map: MapLibre | null, active: Place | null) {
+function viewFor(places: Place[], phone: boolean): Bounds {
+  if (places.length === PLACES.length) return phone ? NEAR_BOUNDS : ALL_BOUNDS;
+  return boundsOf([ZENTIA, ...places.map((p) => p.coords)]);
+}
+
+/** Moves the camera when the filter changes, and on phones to the picked route (desktop hover never moves it). */
+function useCamera(map: MapLibre | null, places: Place[], active: Place | null, phone: boolean) {
   const reduced = useReducedMotion();
+  const route = phone ? active : null;
   useEffect(() => {
-    if (!map || !matchMedia(PHONE).matches) return;
-    const bounds = active ? boundsOf([ZENTIA, ...active.route]) : NEAR_BOUNDS;
+    if (!map) return;
+    const bounds = route ? boundsOf([ZENTIA, ...route.route]) : viewFor(places, phone);
     map.fitBounds(bounds, { padding: PADDING, duration: reduced ? 0 : 600, maxZoom: 15 });
-  }, [map, active, reduced]);
+  }, [map, places, route, phone, reduced]);
 }
 
 type Props = {
@@ -104,7 +110,7 @@ function slice(path: LngLat[], cum: number[], p: number): LngLat[] {
 export default function LocationMap({ places, active, onHover, onSelect }: Props) {
   const [map, setMap] = useState<MapLibre | null>(null);
   const [phone] = useState(() => matchMedia(PHONE).matches);
-  usePhoneCamera(map, active);
+  useCamera(map, places, active, phone);
   const activeId = active?.id ?? null;
   const progress = useRouteProgress(activeId);
   const cum = useMemo(() => (active ? measure(active.route) : []), [active]);
@@ -158,7 +164,7 @@ export default function LocationMap({ places, active, onHover, onSelect }: Props
   return (
     <Map
       mapStyle={asset("/map-style.json")}
-      initialViewState={{ bounds: phone ? NEAR_BOUNDS : ALL_BOUNDS, fitBoundsOptions: { padding: PADDING } }}
+      initialViewState={{ bounds: viewFor(places, phone), fitBoundsOptions: { padding: PADDING } }}
       onLoad={(e) => {
         // MapLibre opens the compact credits on narrow maps; start them closed, behind the ⓘ button.
         e.target.getContainer().querySelector(".maplibregl-compact-show")?.classList.remove("maplibregl-compact-show");

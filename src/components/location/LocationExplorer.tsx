@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useMemo, useState, useSyncExternalStore } from "react";
 import ToggleGroup from "@/components/ui/ToggleGroup";
 import WhatsAppButton from "@/components/ui/WhatsApp";
 import { CATEGORY_LABEL, PLACES, type Category, type Place } from "@/data/places";
@@ -34,7 +34,8 @@ export default function LocationExplorer() {
     if (id) document.querySelector(`[data-place="${id}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
   };
 
-  const visible = filter === "all" ? PLACES : PLACES.filter((p) => p.category === filter);
+  // Memoized so the map only refits when the filter changes.
+  const visible = useMemo(() => (filter === "all" ? PLACES : PLACES.filter((p) => p.category === filter)), [filter]);
   const active = visible.find((p) => p.id === (hoverId ?? selectedId)) ?? null;
 
   return (
