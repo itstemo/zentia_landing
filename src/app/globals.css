@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+/* Zentia palette, sampled from the brochure (Zentia Brochure-3, -10, -16).
+   Token names are semantic, not literal colors:
+   sand = cream page background, sand-2 = darker cream panel, ink = brown text,
+   ink-soft = muted brown text, green = espresso brown (primary surfaces/buttons),
+   green-2 = lighter espresso, clay = teal accent (the "Z" pin and map frame), line = dividers. */
+:root {
+  --sand: #ebe6df;
+  --sand-2: #ddd5ca;
+  --ink: #3a2a1f;
+  --ink-soft: #6e5d50;
+  --green: #422e22;
+  --green-2: #5a4232;
+  --clay: #2aa995;
+  --line: #cfc4b6;
+  --beige: #cdbfae;
+}
+
+@theme inline {
+  --color-sand: var(--sand);
+  --color-sand-2: var(--sand-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-green: var(--green);
+  --color-green-2: var(--green-2);
+  --color-clay: var(--clay);
+  --color-line: var(--line);
+  --color-beige: var(--beige);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+}
+
+html {
+  background: var(--sand);
+  color: var(--ink);
+}
+
+body {
+  font-family: var(--font-body), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.font-display {
+  /* Stand-in for AQRADA (brochure headings, personal-use license only). */
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+.title-caps {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 0.95;
+}
+
+.eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* Placeholder surface for renders not yet in /public/media */
+.render-placeholder {
+  background:
+    radial-gradient(120% 80% at 70% 20%, rgba(255, 255, 255, 0.18), transparent 60%),
+    linear-gradient(160deg, var(--green-2), var(--green) 55%, #2a1d15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Hero entrance + slow push-in on the render (stand-in for the AI video) */
+@keyframes hero-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.hero-in {
+  opacity: 0;
+  animation: hero-in 800ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes push-in {
+  from { transform: scale(1.02); }
+  to { transform: scale(1.12); }
+}
+.hero-media {
+  animation: push-in 24s ease-out forwards;
+  will-change: transform;
+}
+
+/* Slow sheen across visual placeholders so they read as "animation goes here" */
+@keyframes sheen {
+  from { transform: translateX(-60%) skewX(-12deg); }
+  to { transform: translateX(160%) skewX(-12deg); }
+}
+.visual-sheen { overflow: hidden; }
+.visual-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(205, 191, 174, 0.14), transparent);
+  animation: sheen 4.5s ease-in-out infinite;
+}

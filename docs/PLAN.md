@@ -1,0 +1,127 @@
+# Zentia Temozón Norte: landing page plan (living doc)
+
+> **For future agent sessions:** read this file first. Update the **Status** table and the **Log** at the end of every session, and link the PR you opened. The original planning doc lives at https://claude.ai/artifact/79ef5M9tqqHmfmX9uiAjrz; this file is now the source of truth.
+
+A one-page scrolling site for Zentia that turns the brochure and renders into five interactive sections, each ending in a WhatsApp call to action. Sections 1, 2 and 5 work with what we have today. Sections 3 and 4 start with AI video made from the renders and get upgraded when the drone footage and 3D models arrive.
+
+## Project facts
+
+| Fact | Value |
+| --- | --- |
+| Project | Zentia, Temozón Norte, Av. Temozón 39466, Mérida, Yucatán |
+| Developer | Desarrolladora Vertical HA (Grupo DVHA, S. de R.L. de C.V.) |
+| Units | 36 on 5 floors |
+| Ceiba | 1 bedroom, 1.5 baths, 50 m² interior + 4 m² terrace, 1 parking |
+| Chaká | 2 bedrooms, 2 baths, 65 m² interior, 1 parking |
+| Prices | $2.24M to $3.18M MXN (price list 0) |
+| Payment plan | 10% down, 10% over 30 monthly payments, 5% month 6, 5% month 12, 70% at delivery |
+| Deposit | $10,000 MXN, refundable, holds the unit 7 days |
+| Delivery | April 2028 per price list (the brochure says November 2027, see open questions) |
+| Status (list 0) | 26 available, 6 reserved, 4 sold |
+
+Source files (Google Drive, shared folder `1y978EQpoXWXt9Gugz4uqLt-mktK8ZnN6`): `Brochure/1. Brochure/Zentia Brochure.pdf`, `Precios/ZENTIA_LISTA 0.pdf`, `Renders/{Exteriores, Amenidades, Departamento 1 Recámara, Departamento 2 Recamaras}`, brochure page PNGs in `Zentia Brochure Folder/JPGs`.
+
+## Brand
+
+Taken from the brochure (`Document fonts/AdobeFnt24.lst` and pages 3, 10, 16).
+
+| Element | Brochure | On the site now |
+| --- | --- | --- |
+| Heading font | AQRADA (personal-use license) | Cormorant 500/600, uppercase (`.font-display.title-caps`) |
+| Body font | Avenir LT Pro (Light, Book, Black) | Figtree |
+| Serif | Minion Pro | not used yet |
+| Espresso brown | #422e22 | `--green` (primary surfaces, buttons) |
+| Brown text | #3a2a1f | `--ink` |
+| Cream | #ebe6df | `--sand` (page) |
+| Beige | #cdbfae | `--beige` |
+| Teal accent | #2aa995 (the "Z" pin, map frame) | `--clay` (map route, Zentia marker) |
+
+Token names in `src/app/globals.css` are semantic leftovers (green = espresso, clay = teal); a comment there explains it. Rename if it gets confusing.
+
+## Sections
+
+| # | Section | Built now | Visual slot (placeholder until produced) | Later (drone + 3D) |
+| --- | --- | --- | --- | --- |
+| 1 | Hero / overview | Text left: pitch, 4 key facts, amenities, WhatsApp + "Ver precios" | H1: looping push-in on `Vista Aerea CC.png` | Drone approach with the building tracked in |
+| 2 | Ubicación | MapLibre + deck.gl map, 12 places, category filters, list, hover/tap draws the drive route and shows km + minutes | (the map is the visual) | Mapbox satellite if needed |
+| 3 | Amenidades | 8 stops as scroll steps (text left) | A1–A8, sticky panel on the right crossfades per step | 360° tour from the building model |
+| 4 | Departamentos | Ceiba/Chaká switch, 4 steps (building → façade → cutaway → interior) with specs; availability list with WhatsApp per unit | F1–F4, same sticky panel | Real fly-through, 360° rooms |
+| 5 | Precios | 36-unit table, filters, expanding payment plan per unit, WhatsApp per unit | none | data from a Google Sheet |
+
+## Code map
+
+- `src/app/page.tsx`: section order. `layout.tsx`: fonts, metadata.
+- `src/data/units.ts`: units, models, `paymentPlan()`. `src/data/places.ts` + `routes.json`: map places and OSRM routes.
+- `src/lib/whatsapp.ts`: `waLink()`, `trackWhatsApp()` (dispatches `zentia:whatsapp` events; wire to analytics).
+- `src/components/ui/SplitScroll.tsx`: text steps left, sticky visual right. Active step via IntersectionObserver. This is where the scroll-scrubbed image sequences plug in.
+- `src/components/ui/VisualSlot.tsx`: the "visual pendiente" placeholder. Pass `src` when an asset exists in `public/media`.
+- `src/components/location/*`: map (react-map-gl/maplibre + deck.gl `MapboxOverlay`). The MapLibre worker is copied to `public/maplibre/` by `npm postinstall` because Turbopack breaks the bundled worker.
+- `src/components/prices/*`: table, payment plan. `getUnits()` is where the Google Sheet fetch goes.
+
+Run: `npm install && npm run dev` (port 3000). Build: `npm run build`.
+
+## Status
+
+| Item | Status | PR |
+| --- | --- | --- |
+| Repo, Next.js 16 scaffold, Tailwind v4 | Done | PR_LINK |
+| Brochure palette and font stand-ins | Done | PR_LINK |
+| Section 1 hero (text + visual slot) | Done | PR_LINK |
+| Section 2 map with animated routes | Done | PR_LINK |
+| Section 3 amenities scroll scaffold | Done (placeholders) | PR_LINK |
+| Section 4 apartment scroll + availability list | Done (placeholders, plans disabled) | PR_LINK |
+| Section 5 prices + payment plan | Done | PR_LINK |
+| Copy real renders into `public/media` and pass `src` | To do | |
+| AI shots round 1 (H1, A1–A8, F1–F5, P1) | To do | |
+| Scroll-scrubbed image sequence player in `SplitScroll` | To do | |
+| Prices from Google Sheet via API route | To do | |
+| Floor plan PDFs for download | Blocked: `Planos` folder empty | |
+| Analytics for WhatsApp clicks | To do | |
+| Real WhatsApp number (`NEXT_PUBLIC_WHATSAPP_NUMBER`) | Blocked: number needed | |
+| Exact lot coordinates (`ZENTIA` in places.ts) | Blocked: pin needed | |
+| Deploy (Vercel or Cloudflare via OpenNext) | To do | |
+| Drone footage, 3D models | Waiting on assets | |
+
+## AI media plan
+
+Tools: **Nano Banana** (image prep: upscale, clean brochure pages, extra angles, in-between frames, 360° tests), **Runway API** (batch first/last-frame video across Veo, Kling, Seedance, Gen-4.5), **Higgsfield** (camera presets for hero shots; Property Studio floor plan → narrated tour, ~1,500–2,000 credits each).
+
+Rules: every clip starts and ends on a real render; 1080p+, 24–30 fps, no audio, steady camera; the "imágenes ilustrativas" disclaimer stays visible; floor plans and specs are never AI-made. Output to Drive `Generado/<shot>/<tool>-<model>-v1.mp4` with a scorecard (fidelity, motion, artifacts, scroll-friendliness, cost).
+
+| Shot | Section | What | Source |
+| --- | --- | --- | --- |
+| H1 | 1 | Looping push-in on the aerial view | Vista Aerea CC.png |
+| A1–A8 | 3 | One clip per amenity + transitions | Terraza.png, brochure pages, extra angles |
+| F1 | 4 | Map → aerial render hand-off | Map flight + Vista Aerea |
+| F2 | 4 | Aerial → façade | Vista Aerea → Fachada 2 |
+| F3 | 4 | Façade → cutaway (per model) | Fachada → ISO 1 / ISO 2 |
+| F4 | 4 | Cutaway → living room (per model) | ISO → SALA |
+| F5 | 4 | Walk through rooms | SALA → cocina → recámara → baño; Higgsfield Property Studio |
+| P1 | 4 | 360° living room | SALA |
+
+## Incoming assets
+
+| Asset | Unlocks | Delivery format |
+| --- | --- | --- |
+| Raw drone video | Real approach over the lot; building tracked into the shot | Original files, 4K, log profile if used, flight logs/GPS, shoot date |
+| Building 3D model | 360° amenity tour, accurate fly-through, 3D building in browser | Native file + FBX/GLB with textures |
+| Apartment 3D models | 360° rooms, dollhouse view, final cutaway → interior move | Same, one per model |
+
+## Open questions
+
+- [ ] WhatsApp number for leads.
+- [ ] Unit count per model: brochure 12 Ceiba / 24 Chaká vs price list 16 / 20 (site uses the price list).
+- [ ] Delivery date: brochure "Noviembre 2027" vs price list "Abril 2028" (site uses April 2028).
+- [ ] Which renders belong to which model (the two Drive folders look swapped).
+- [ ] Floor plan PDFs (`Planos` is empty).
+- [ ] Unit 406 shows 2 baths in the price list; treated as Ceiba 1.5.
+- [ ] Exact lot coordinates; map uses an approximation ~0.5 km north of La Isla.
+- [ ] Logo files (the circular "Z" emblem and ZENTIA wordmark) as SVG.
+- [ ] Web licenses for AQRADA and Avenir, or keep the stand-ins.
+- [ ] Show or hide sold units (currently shown, greyed).
+- [ ] Accounts: Gemini API, Runway API, Higgsfield, Mapbox only if satellite is needed.
+- [ ] Legal review of price and payment wording (NOM-247-SE-2021).
+
+## Log
+
+- **2026-12-10** · Repo created, scaffold and all five sections built with placeholders; map and prices tested in the browser (desktop 1280×800 and mobile 375×812). PR: PR_LINK
