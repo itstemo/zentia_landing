@@ -49,12 +49,14 @@ export default function LocationExplorer() {
               <button
                 type="button"
                 aria-pressed={p.id === selectedId}
-                onMouseEnter={() => setHoverId(p.id)}
-                onMouseLeave={() => setHoverId(null)}
-                onFocus={() => setHoverId(p.id)}
+                // Preview on mouse hover and keyboard focus only: on touch, enter/focus fire on tap and never
+                // clear, which made a tapped card impossible to deselect.
+                onPointerEnter={(e) => e.pointerType === "mouse" && setHoverId(p.id)}
+                onPointerLeave={(e) => e.pointerType === "mouse" && setHoverId(null)}
+                onFocus={(e) => e.currentTarget.matches(":focus-visible") && setHoverId(p.id)}
                 onBlur={() => setHoverId(null)}
                 onClick={() => setSelectedId(p.id === selectedId ? null : p.id)}
-                className={`flex w-full items-start gap-3 rounded-xl border px-4 py-3 text-left transition-colors ${
+                className={`pressable flex w-full items-start gap-3 rounded-xl border px-4 py-3 text-left ${
                   p === active ? "border-espresso-2 bg-sand-2" : "border-line hover:bg-sand-2"
                 }`}
               >

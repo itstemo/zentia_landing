@@ -29,7 +29,7 @@ export default function WhatsAppButton({ size = "md", className = "", children, 
   return (
     <WhatsAppLink
       {...link}
-      className={`inline-flex items-center justify-center gap-2 rounded-full bg-espresso font-medium text-sand transition-colors hover:bg-espresso-2 ${SIZE[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 pressable rounded-full bg-espresso font-medium text-sand hover:bg-espresso-2 ${SIZE[size]} ${className}`}
     >
       <WhatsAppIcon />
       {children}

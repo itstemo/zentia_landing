@@ -1,6 +1,6 @@
 export default function Footer() {
   return (
-    <footer className="bg-ink py-14 text-sand/70">
+    <footer className="bg-ink pt-14 pb-28 text-sand/70 md:pb-14">
       <div className="container-page grid gap-8 text-sm md:grid-cols-[1fr_2fr]">
         <div>
           <p className="font-display text-3xl text-sand">Zentia</p>

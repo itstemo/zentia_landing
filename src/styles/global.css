@@ -11,6 +11,10 @@
   --color-espresso: #422e22; /* buttons and dark surfaces */
   --color-espresso-2: #5a4232;
   --color-teal: #2aa995; /* accent: the "Z" pin */
+
+  /* Stronger curves than Tailwind's defaults; `ease-out` and `ease-in-out` utilities use these. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 @theme inline {
@@ -66,11 +70,34 @@ html {
   color: var(--color-ink-soft);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+/* Headings never end on a lone word; paragraphs avoid orphans. */
+h1, h2, h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+
+/* Nav links glide to their section; reduced motion jumps. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
   }
+}
+
+/* Pressable pills: a subtle press so taps feel heard (the tap highlight is off site-wide). */
+@utility pressable {
+  transition-property: color, background-color, border-color, scale;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-out);
+  &:active {
+    scale: 0.97;
+  }
+}
+
+/* Reduced motion keeps fades that explain a change and drops movement (see the per-effect rules below). */
+@keyframes fade-in {
+  from { opacity: 0; }
 }
 
 /* Hero copy entrance */
@@ -78,7 +105,7 @@ html {
   from { opacity: 0; transform: translateY(14px); }
 }
 .hero-in {
-  animation: hero-in 800ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: hero-in 800ms var(--ease-out) backwards;
 }
 
 /* Step copy fades up as it scrolls in (scroll-driven, no JS). */
@@ -160,11 +187,15 @@ html {
   height: 1.5px;
   background: currentColor;
   scale: 0 1;
-  transition: scale 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: scale 250ms var(--ease-out);
 }
-.section-links a:hover,
 .section-links a[aria-current] {
   opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .section-links a:hover {
+    opacity: 1;
+  }
 }
 .section-links a[aria-current]::after {
   scale: 1 1;
@@ -197,7 +228,7 @@ html {
   from { scale: 1.06; }
 }
 .hero-settle {
-  animation: hero-settle 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: hero-settle 2.4s var(--ease-out) both;
 }
 
 @supports (animation-timeline: view()) {
@@ -223,7 +254,12 @@ html {
   .scene-zoom,
   .scene-lift,
   .break-zoom,
-  .hero-settle {
+  .hero-settle,
+  .zentia-pin::before,
+  .render-placeholder::after {
     animation: none;
+  }
+  .hero-in {
+    animation-name: fade-in;
   }
 }
