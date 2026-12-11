@@ -14,7 +14,8 @@ for (const { id, coords } of places) {
   out[id] = {
     km: Math.round(r.distance / 100) / 10,
     min: Math.round(r.duration / 60),
-    path: r.geometry.coordinates.map(([x, y]) => [+x.toFixed(5), +y.toFixed(5)]),
+    // OSRM starts at the nearest road; start the drawn line at the pin itself.
+    path: [LOT, ...r.geometry.coordinates.map(([x, y]) => [+x.toFixed(5), +y.toFixed(5)])],
   };
   console.log(id, out[id].km, "km", out[id].min, "min");
   await new Promise((res) => setTimeout(res, 400)); // be polite to the demo server

@@ -186,11 +186,13 @@ export default function LocationMap({ places, active, onHover, onSelect }: Props
         onHover={(info) => onHover(pick(info))}
         onClick={(info) => onSelect(pick(info))}
       />
+      {/* The marker element is the dot alone, so MapLibre centers the dot (not dot + label) on the lot. */}
       <Marker longitude={ZENTIA[0]} latitude={ZENTIA[1]}>
-        <div className="flex flex-col items-center">
-          <span className="mb-1 rounded bg-sand/90 px-1.5 text-sm font-medium text-ink">Zentia</span>
-          <span className="zentia-pin relative block h-[18px] w-[18px] rounded-full border-[3px] border-white bg-teal shadow" />
-        </div>
+        <span className="zentia-pin relative block h-[18px] w-[18px] rounded-full border-[3px] border-white bg-teal shadow">
+          <span className="absolute bottom-full left-1/2 mb-1 -translate-x-1/2 rounded bg-sand/90 px-1.5 text-sm font-medium text-ink">
+            Zentia
+          </span>
+        </span>
       </Marker>
     </Map>
   );
