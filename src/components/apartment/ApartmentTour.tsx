@@ -1,7 +1,7 @@
 import { useState } from "react";
 import SectionHeader from "@/components/ui/SectionHeader";
 import SplitScroll, { type Step } from "@/components/ui/SplitScroll";
-import type { Img } from "@/components/ui/VisualSlot";
+import { image, type Img } from "@/lib/media";
 import Stat from "@/components/ui/Stat";
 import ToggleGroup from "@/components/ui/ToggleGroup";
 import WhatsAppButton from "@/components/ui/WhatsApp";
@@ -40,15 +40,13 @@ export default function ApartmentTour({ images }: { images: TourImages }) {
       text: `${units.length} departamentos de este modelo, del nivel 1 al ${Math.max(...units.map((u) => u.floor))}.`,
       visual: "F1–F2 · Vuelo desde Mérida hasta la vista aérea del edificio",
       source: "Mapa 3D + Vista Aerea.png",
-      image: images.aerial,
-      alt: "Vista aérea del edificio",
+      media: image(images.aerial, "Vista aérea del edificio"),
     },
     {
       key: "fachada",
       visual: "F2 · De la vista aérea a la fachada",
       source: "Vista Aerea.png → Fachada 2.png",
-      image: images.facade,
-      alt: "Fachada de Zentia sobre la avenida",
+      media: image(images.facade, "Fachada de Zentia sobre la avenida"),
       children: (
         <dl className="mt-4 flex flex-wrap gap-10">
           <Stat large value={m.bedrooms} label={m.bedrooms === 1 ? "recámara" : "recámaras"} />
@@ -61,8 +59,7 @@ export default function ApartmentTour({ images }: { images: TourImages }) {
       key: "iso",
       visual: `F3 · De la fachada al corte isométrico del modelo ${m.name}`,
       source: `Fachada → ${r.iso}`,
-      image: img.iso,
-      alt: `Isométrico del modelo ${m.name}`,
+      media: img.iso && image(img.iso, `Isométrico del modelo ${m.name}`),
       children: (
         <dl className="mt-4 flex flex-wrap gap-10">
           <Stat large value={`${m.interiorM2} m²`} label="interiores" />
@@ -76,8 +73,7 @@ export default function ApartmentTour({ images }: { images: TourImages }) {
       title: "Distribución",
       visual: "F4 · Del isométrico a la sala, luego vista 360°",
       source: `${r.iso} → ${r.sala}`,
-      image: img.sala,
-      alt: `Sala y comedor del modelo ${m.name}`,
+      media: img.sala && image(img.sala, `Sala y comedor del modelo ${m.name}`),
       children: (
         <ul className="mt-4 grid max-w-sm grid-cols-2 gap-x-6 gap-y-2 text-ink-soft">
           {m.rooms.map((room, i) => (
@@ -93,7 +89,7 @@ export default function ApartmentTour({ images }: { images: TourImages }) {
   return (
     <>
       <div className="container-page flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-        <SectionHeader eyebrow="Departamentos" title="Dos modelos, un mismo estilo de vida" />
+        <SectionHeader eyebrow="Departamentos" title="Dos modelos" accent="un mismo estilo de vida" />
         <ToggleGroup label="Modelo" hideLabel value={modelId} options={MODEL_OPTIONS} onChange={setModelId} />
       </div>
 

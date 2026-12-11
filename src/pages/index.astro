@@ -1,5 +1,6 @@
 ---
 import Footer from "@/components/Footer";
+import ImageBreak from "@/components/media/ImageBreak.astro";
 import Nav from "@/components/Nav.astro";
 import WhatsAppFab from "@/components/WhatsAppFab";
 import Amenities from "@/components/sections/Amenities.astro";
@@ -8,6 +9,14 @@ import Hero from "@/components/sections/Hero.astro";
 import Location from "@/components/sections/Location.astro";
 import Prices from "@/components/sections/Prices.astro";
 import Layout from "@/layouts/Layout.astro";
+import { DELIVERY } from "@/data/units";
+import { responsiveImage } from "@/lib/images";
+import terraza from "@/assets/media/terraza-social.jpg";
+import fachada from "@/assets/media/fachada-2.jpg";
+
+// Full-width breathers between sections. The second is where the scroll-driven 3D rotation of the building goes.
+const terrace = await responsiveImage(terraza, "Terraza social de Zentia al atardecer");
+const facade = await responsiveImage(fachada, "Fachada de Zentia sobre la avenida");
 ---
 
 <Layout>
@@ -15,8 +24,10 @@ import Layout from "@/layouts/Layout.astro";
   <main>
     <Hero />
     <Location />
+    <ImageBreak media={terrace} eyebrow="Terraza social" title="Vida en comunidad, a unos pasos de casa" />
     <Amenities />
     <Apartment />
+    <ImageBreak media={facade} eyebrow="Temozón Norte · Mérida" title={`Entrega ${DELIVERY}`} />
     <Prices />
   </main>
   <Footer />
