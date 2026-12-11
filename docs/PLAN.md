@@ -1,6 +1,6 @@
 # Zentia Temozón Norte: landing page plan (living doc)
 
-> **For future agent sessions:** read this file first. Update the **Status** table and the **Log** at the end of every session, and link the PR you opened. The original planning doc lives at https://claude.ai/artifact/79ef5M9tqqHmfmX9uiAjrz; this file is now the source of truth.
+> **For future agent sessions:** read this file first. Update the **Status** table and the **Log** at the end of every session, and link the PR you opened. This file is the source of truth for the plan.
 
 A one-page scrolling site for Zentia that turns the brochure and renders into five interactive sections, each ending in a WhatsApp call to action. Sections 1, 2 and 5 work with what we have today. Sections 3 and 4 start with AI video made from the renders and get upgraded when the drone footage and 3D models arrive.
 
