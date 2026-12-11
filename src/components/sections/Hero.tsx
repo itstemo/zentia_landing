@@ -64,7 +64,10 @@ export default function Hero() {
         <div className="hero-in aspect-[4/5] overflow-hidden rounded-2xl md:aspect-[5/6]" style={{ animationDelay: "200ms" }}>
           <VisualSlot
             visual="H1 · Video en loop: acercamiento lento a la vista aérea (luego, toma de dron)"
-            source="Vista Aerea CC.png"
+            source="Vista Aerea.png"
+            src="/media/vista-aerea.jpg"
+            alt="Vista aérea de Zentia rodeado de vegetación en Temozón Norte"
+            priority
           />
         </div>
       </div>

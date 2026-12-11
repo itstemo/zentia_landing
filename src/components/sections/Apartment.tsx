@@ -7,9 +7,10 @@ import { MODELS, UNITS, type ModelId } from "@/data/units";
 import { money } from "@/lib/format";
 
 // TODO: confirm which renders belong to which model (the Drive folders look swapped).
-const RENDERS: Record<ModelId, { iso: string; sala: string }> = {
-  ceiba: { iso: "ISO 1.jpg", sala: "DEPA TIPO 1 -SALA.jpg" },
-  chaka: { iso: "ISO 2.jpg", sala: "DEPA TIPO 2 -SALA.jpg" },
+// ISO 1.jpg is over the Drive connector's 10 MB download limit; add /media/ceiba-iso.jpg by hand.
+const RENDERS: Record<ModelId, { iso: string; sala: string; isoSrc?: string; salaSrc: string }> = {
+  ceiba: { iso: "ISO 1.jpg", sala: "DEPA TIPO 1 -SALA.jpg", salaSrc: "/media/ceiba-sala.jpg" },
+  chaka: { iso: "ISO 2.jpg", sala: "DEPA TIPO 2 -SALA.jpg", isoSrc: "/media/chaka-iso.jpg", salaSrc: "/media/chaka-sala.jpg" },
 };
 
 function Spec({ value, label }: { value: string; label: string }) {
@@ -35,7 +36,9 @@ export default function Apartment() {
     {
       key: `${modelId}-edificio`,
       visual: "F1–F2 · Vuelo desde Mérida hasta la vista aérea del edificio",
-      source: "Mapa 3D + Vista Aerea CC.png",
+      source: "Mapa 3D + Vista Aerea.png",
+      src: "/media/vista-aerea.jpg",
+      alt: "Vista aérea del edificio",
       content: (
         <>
           <h3 className="font-display title-caps mt-3 text-4xl text-ink md:text-5xl">Modelo {m.name}</h3>
@@ -48,7 +51,9 @@ export default function Apartment() {
     {
       key: `${modelId}-fachada`,
       visual: "F2 · De la vista aérea a la fachada",
-      source: "Vista Aerea CC.png → Fachada 2 CC.png",
+      source: "Vista Aerea.png → Fachada 2.png",
+      src: "/media/fachada-2.jpg",
+      alt: "Fachada de Zentia sobre la avenida",
       content: (
         <div className="mt-4 flex flex-wrap gap-10">
           <Spec value={String(m.bedrooms)} label={m.bedrooms === 1 ? "recámara" : "recámaras"} />
@@ -61,6 +66,8 @@ export default function Apartment() {
       key: `${modelId}-iso`,
       visual: `F3 · De la fachada al corte isométrico del modelo ${m.name}`,
       source: `Fachada → ${r.iso}`,
+      src: r.isoSrc,
+      alt: `Isométrico del modelo ${m.name}`,
       content: (
         <div className="mt-4 flex flex-wrap gap-10">
           <Spec value={`${m.interiorM2} m²`} label="interiores" />
@@ -73,6 +80,8 @@ export default function Apartment() {
       key: `${modelId}-sala`,
       visual: "F4 · Del isométrico a la sala, luego vista 360°",
       source: `${r.iso} → ${r.sala}`,
+      src: r.salaSrc,
+      alt: `Sala y comedor del modelo ${m.name}`,
       content: (
         <>
           <h3 className="font-display title-caps mt-3 text-3xl text-ink md:text-4xl">Distribución</h3>

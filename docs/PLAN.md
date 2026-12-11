@@ -54,7 +54,8 @@ Token names in `src/app/globals.css` are semantic leftovers (green = espresso, c
 - `src/data/units.ts`: units, models, `paymentPlan()`. `src/data/places.ts` + `routes.json`: map places and OSRM routes.
 - `src/lib/whatsapp.ts`: `waLink()`, `trackWhatsApp()` (dispatches `zentia:whatsapp` events; wire to analytics).
 - `src/components/ui/SplitScroll.tsx`: text steps left, sticky visual right. Active step via IntersectionObserver. This is where the scroll-scrubbed image sequences plug in.
-- `src/components/ui/VisualSlot.tsx`: the "visual pendiente" placeholder. Pass `src` when an asset exists in `public/media`.
+- `src/components/ui/VisualSlot.tsx`: shows a render via `next/image` when `src` is set (with an "Imagen ilustrativa" tag), else the "visual pendiente" placeholder.
+- `public/media/*.jpg`: renders resized to 2400 px wide, JPEG q78 (`sips`). Drive files over 10 MB can't be pulled through the connector.
 - `src/components/location/*`: map (react-map-gl/maplibre + deck.gl `MapboxOverlay`). The MapLibre worker is copied to `public/maplibre/` by `npm postinstall` because Turbopack breaks the bundled worker.
 - `src/components/prices/*`: table, payment plan. `getUnits()` is where the Google Sheet fetch goes.
 
@@ -71,7 +72,8 @@ Run: `npm install && npm run dev` (port 3000). Build: `npm run build`.
 | Section 3 amenities scroll scaffold | Done (placeholders) | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 4 apartment scroll + availability list | Done (placeholders, plans disabled) | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 5 prices + payment plan | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
-| Copy real renders into `public/media` and pass `src` | To do | |
+| Real renders in `public/media` (hero, alberca, terraza social, cowork, acceso, aerial, façade, Chaká cutaway, both living rooms) | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
+| Renders still missing: Ceiba cutaway (`ISO 1.jpg`, over the 10 MB connector limit), rooftop, asadores, gimnasio, estacionamiento (12 MB) | To do: download by hand or use brochure pages | |
 | AI shots round 1 (H1, A1–A8, F1–F5, P1) | To do | |
 | Scroll-scrubbed image sequence player in `SplitScroll` | To do | |
 | Prices from Google Sheet via API route | To do | |
@@ -124,4 +126,5 @@ Rules: every clip starts and ends on a real render; 1080p+, 24–30 fps, no audi
 
 ## Log
 
+- **2026-12-10** · Added 8 renders from Drive to the hero, amenities and apartment slots; checked in the browser. PR: [#1](https://github.com/itstemo/zentia_landing/pull/1)
 - **2026-12-10** · Repo created, scaffold and all five sections built with placeholders; map and prices tested in the browser (desktop 1280×800 and mobile 375×812). PR: [#1](https://github.com/itstemo/zentia_landing/pull/1)

@@ -1,12 +1,39 @@
+import Image from "next/image";
+
 /**
- * Placeholder for a visual (AI video, image sequence, 360° or render) that hasn't been produced.
- * Shows what goes here and which Drive render it comes from, over a slow animated sheen.
- * Pass `src` once the asset exists in /public/media.
+ * A section visual. With `src` it shows the render (next/image, responsive); without it, a
+ * placeholder naming the shot that goes here and the Drive render it comes from.
+ * When the AI clip / image sequence for `visual` exists, it replaces the still.
  */
-export default function VisualSlot({ visual, source, src }: { visual: string; source: string; src?: string }) {
+export default function VisualSlot({
+  visual,
+  source,
+  src,
+  alt = "",
+  priority = false,
+}: {
+  visual: string;
+  source: string;
+  src?: string;
+  alt?: string;
+  priority?: boolean;
+}) {
   if (src) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={src} alt="" className="h-full w-full object-cover" />;
+    return (
+      <div className="relative h-full w-full">
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          priority={priority}
+          sizes="(min-width: 768px) 55vw, 100vw"
+          className="object-cover"
+        />
+        <span className="absolute top-4 left-4 rounded-full bg-black/35 px-3 py-1 text-[10px] tracking-[0.18em] text-sand/85 uppercase backdrop-blur-sm">
+          Imagen ilustrativa
+        </span>
+      </div>
+    );
   }
   return (
     <div className="render-placeholder visual-sheen relative h-full w-full">

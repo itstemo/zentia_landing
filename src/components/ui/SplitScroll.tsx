@@ -15,6 +15,7 @@ export interface Step {
   /** Source render(s) in the Drive the visual is made from. */
   source: string;
   src?: string;
+  alt?: string;
   content: React.ReactNode;
 }
 
@@ -68,7 +69,7 @@ export default function SplitScroll({ steps }: { steps: Step[] }) {
           <li key={s.key} className="split-step flex min-h-[75vh] flex-col justify-center py-10 md:min-h-[85vh]">
             {/* mobile: inline visual above the copy */}
             <div className="mb-6 aspect-[4/3] overflow-hidden rounded-2xl md:hidden">
-              <VisualSlot visual={s.visual} source={s.source} src={s.src} />
+              <VisualSlot visual={s.visual} source={s.source} src={s.src} alt={s.alt} />
             </div>
             <div className="split-copy">
               <p className="eyebrow tabular-nums">
@@ -89,7 +90,7 @@ export default function SplitScroll({ steps }: { steps: Step[] }) {
                 className="absolute inset-0 transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
                 style={{ opacity: i === active ? 1 : 0, transform: i === active ? "scale(1)" : "scale(1.04)" }}
               >
-                <VisualSlot visual={s.visual} source={s.source} src={s.src} />
+                <VisualSlot visual={s.visual} source={s.source} src={s.src} alt={s.alt} />
               </div>
             ))}
             <div className="absolute right-4 bottom-4 flex gap-1.5" aria-hidden>
