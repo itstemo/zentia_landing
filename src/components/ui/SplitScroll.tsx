@@ -8,7 +8,6 @@ export interface Step extends Visual {
   children?: React.ReactNode;
 }
 
-const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
  * Copy steps scroll on the left; a sticky panel on the right crossfades to the active step's visual.
@@ -40,10 +39,7 @@ export default function SplitScroll({ steps }: { steps: Step[] }) {
               <VisualSlot visual={s.visual} source={s.source} media={s.media} />
             </div>
             <div className="reveal">
-              <p className="eyebrow tabular-nums">
-                {pad(i + 1)} / {pad(steps.length)}
-              </p>
-              {s.title && <h3 className="title-caps mt-3 text-4xl md:text-5xl">{s.title}</h3>}
+              {s.title && <h3 className="title-caps text-3xl md:text-5xl">{s.title}</h3>}
               {s.text && <p className="mt-4 max-w-sm text-lg leading-relaxed text-ink-soft">{s.text}</p>}
               {s.children}
             </div>

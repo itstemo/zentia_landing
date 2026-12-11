@@ -16,7 +16,7 @@ export default function VisualSlot({ visual, source, media }: Visual) {
     return (
       <div className="render-placeholder relative h-full w-full">
         <div className="absolute inset-x-5 bottom-5 rounded-xl bg-black/30 p-4 text-sand backdrop-blur-sm">
-          <p className="text-[10px] tracking-[0.22em] text-beige uppercase">Visual pendiente</p>
+          <p className="text-xs text-beige">Visual pendiente</p>
           <p className="mt-1 text-sm">{visual}</p>
           <p className="mt-1 text-xs text-sand/60">Fuente: {source}</p>
         </div>

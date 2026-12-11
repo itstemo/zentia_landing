@@ -1,7 +1,6 @@
 ---
 import MediaView from "@/components/media/MediaView";
 import ScrollScene from "@/components/media/ScrollScene.astro";
-import Stat from "@/components/ui/Stat";
 import WhatsAppButton from "@/components/ui/WhatsApp";
 import { DELIVERY, FROM_PRICE, UNITS } from "@/data/units";
 import { millions } from "@/lib/format";
@@ -9,14 +8,7 @@ import { responsiveImage } from "@/lib/images";
 import { WA_GENERAL } from "@/lib/whatsapp";
 import aerial from "@/assets/media/vista-aerea.jpg";
 
-const AMENITIES = ["Alberca infinity", "Gimnasio", "Rooftop", "Terraza social", "Asadores", "Cowork", "Acceso QR", "Vigilancia CCTV"];
-
-const FACTS = [
-  [String(UNITS.length), "departamentos"],
-  ["1 y 2", "recámaras"],
-  [millions(FROM_PRICE), "precio desde"],
-  [DELIVERY, "entrega"],
-];
+const FACTS = [`${UNITS.length} departamentos`, "1 y 2 recámaras", `desde ${millions(FROM_PRICE)}`, `entrega ${DELIVERY}`];
 
 // H1 in docs/PLAN.md: a slow push-in video replaces this render (kind "video"), then the fly-in sequence.
 const media = await responsiveImage(aerial, "Vista aérea de Zentia rodeado de vegetación en Temozón Norte");
@@ -33,17 +25,16 @@ const delay = (ms: number) => `animation-delay: ${ms}ms`;
     </div>
   </div>
   <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/0"></div>
-  <span class="absolute top-4 right-4 rounded-full bg-black/35 px-3 py-1 text-[10px] tracking-[0.18em] text-sand/85 uppercase backdrop-blur-sm">
+  <span class="image-tag right-4">
     Imagen ilustrativa
   </span>
   <div class="scene-lift absolute inset-x-0 bottom-0 pb-10 text-sand md:pb-16">
     <div class="container-page">
-      <p class="hero-in text-xs tracking-[0.22em] text-sand/80 uppercase" style={delay(80)}>Temozón Norte · Mérida, Yucatán</p>
-      <h1 class="hero-in title-caps mt-4 text-6xl md:text-8xl" style={delay(160)}>
+      <h1 class="hero-in title-caps text-6xl md:text-8xl" style={delay(160)}>
         Zentia
         <span class="mt-3 block text-2xl tracking-[0.3em] text-sand/85 md:text-3xl">Living community</span>
       </h1>
-      <p class="hero-in mt-5 max-w-lg text-base leading-relaxed text-sand/85 md:text-lg" style={delay(260)}>
+      <p class="hero-in mt-5 max-w-lg text-lg leading-relaxed text-sand/85" style={delay(260)}>
         {UNITS.length} departamentos en el corazón de Temozón Norte, una de las zonas con mayor plusvalía de Mérida. Lujo,
         naturaleza y sustentabilidad en armonía.
       </p>
@@ -55,11 +46,7 @@ const delay = (ms: number) => `animation-delay: ${ms}ms`;
   </div>
 </ScrollScene>
 
-<div class="container-page pt-12 md:pt-16">
-  <dl class="grid grid-cols-2 gap-x-6 gap-y-5 md:grid-cols-4">
-    {FACTS.map(([value, label]) => <Stat value={value} label={label} />)}
-  </dl>
-  <ul class="mt-8 flex flex-wrap gap-2">
-    {AMENITIES.map((a) => <li class="rounded-full border border-line px-3 py-1 text-xs text-ink-soft">{a}</li>)}
-  </ul>
-</div>
+<!-- Key facts as one plain line (no stat strip); the amenities have their own section. -->
+<ul class="container-page flex flex-wrap gap-x-8 gap-y-1 pt-12 text-lg text-ink-soft tabular-nums md:pt-16">
+  {FACTS.map((f) => <li class="whitespace-nowrap">{f}</li>)}
+</ul>
