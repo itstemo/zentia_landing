@@ -1,0 +1,34 @@
+---
+import { Font } from "astro:assets";
+import { asset } from "@/lib/asset";
+import { css, ESPRESSO } from "@/lib/palette";
+import "@/styles/global.css";
+
+const title = "Zentia Temozón Norte | Departamentos en Mérida";
+const description =
+  "36 departamentos en Temozón Norte, Mérida. Modelos Ceiba (1 recámara) y Chaká (2 recámaras), alberca infinity, gimnasio, rooftop y cowork. Entrega abril 2028.";
+---
+
+<!doctype html>
+<html lang="es-MX" class="antialiased">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content={css(ESPRESSO)} />
+    <link rel="icon" href={asset("/favicon.ico")} />
+    <Font cssVariable="--font-cormorant" preload />
+    <Font cssVariable="--font-figtree" preload />
+  </head>
+  <body>
+    <slot />
+    <script>
+      // Analytics hook: every WhatsApp link carries data-wa="<source>"; forward `zentia:whatsapp` to GA/Plausible.
+      document.addEventListener("click", (e) => {
+        const a = (e.target as Element).closest<HTMLAnchorElement>("a[data-wa]");
+        if (a) window.dispatchEvent(new CustomEvent("zentia:whatsapp", { detail: { source: a.dataset.wa, unit: a.dataset.waUnit } }));
+      });
+    </script>
+  </body>
+</html>
