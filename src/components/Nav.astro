@@ -1,0 +1,52 @@
+---
+import WhatsAppButton from "@/components/ui/WhatsApp";
+import { WA_GENERAL } from "@/lib/whatsapp";
+
+const LINKS = [
+  ["ubicacion", "Ubicación"],
+  ["amenidades", "Amenidades"],
+  ["departamentos", "Departamentos"],
+  ["precios", "Precios"],
+] as const;
+---
+
+<!-- Fixed top bar; `.nav-scrolled` (global.css) adds the blur and divider once the page scrolls.
+     Section links sit in the bar on desktop and in a second row on phones; the current section is underlined. -->
+<header class="nav-scrolled fixed inset-x-0 top-0 z-40 bg-sand">
+  <nav class="container-page flex flex-wrap items-center justify-between gap-x-6 md:flex-nowrap" aria-label="Secciones">
+    <a href="#top" class="flex h-16 items-center gap-2" aria-label="Zentia, inicio">
+      <span class="font-display text-2xl leading-none tracking-[0.18em] uppercase">Zentia</span>
+      <span class="hidden text-[10px] tracking-[0.25em] uppercase opacity-70 sm:inline">Temozón Norte</span>
+    </a>
+    <ul class="section-links flex h-10 items-center justify-between text-[13px] max-md:order-last max-md:w-full md:h-auto md:gap-7 md:text-sm">
+      {
+        LINKS.map(([id, label]) => (
+          <li>
+            <a href={`#${id}`} data-section={id}>
+              {label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <WhatsAppButton message={WA_GENERAL} source="nav" size="sm">Contáctanos</WhatsAppButton>
+  </nav>
+</header>
+
+<script>
+  // Underlines the link of the last section whose top has passed the middle of the screen (none over the hero).
+  const links = [...document.querySelectorAll<HTMLAnchorElement>("a[data-section]")];
+  const sections = links.map((a) => document.getElementById(a.dataset.section!)!);
+  let queued = false;
+
+  function update() {
+    queued = false;
+    const mid = innerHeight / 2;
+    const i = sections.findLastIndex((s) => s.getBoundingClientRect().top <= mid);
+    links.forEach((a, j) => (j === i ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current")));
+  }
+
+  addEventListener("scroll", () => queued || ((queued = true), requestAnimationFrame(update)), { passive: true });
+  addEventListener("resize", update);
+  update();
+</script>

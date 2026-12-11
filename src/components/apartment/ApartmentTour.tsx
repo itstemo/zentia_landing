@@ -92,7 +92,7 @@ export default function ApartmentTour({ images }: { images: TourImages }) {
 
   return (
     <>
-      <div className="container-page flex flex-col gap-6 pt-24 pb-10 md:flex-row md:items-end md:justify-between">
+      <div className="container-page flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <SectionHeader eyebrow="Departamentos" title="Dos modelos, un mismo estilo de vida" />
         <ToggleGroup label="Modelo" hideLabel value={modelId} options={MODEL_OPTIONS} onChange={setModelId} />
       </div>
@@ -101,7 +101,7 @@ export default function ApartmentTour({ images }: { images: TourImages }) {
 
       {/* TODO: 360° view of the living room (shot P1) or Higgsfield tour goes here. */}
 
-      <div className="container-page py-20">
+      <div className="container-page pt-14 md:pt-20">
         <div className="flex flex-col gap-2 md:flex-row md:items-baseline md:justify-between">
           <h3 className="title-caps text-3xl md:text-4xl">Disponibles modelo {m.name}</h3>
           <p className="text-sm text-ink-soft">

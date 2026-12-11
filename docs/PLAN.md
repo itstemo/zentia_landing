@@ -52,7 +52,7 @@ Tokens live in `@theme` in `src/app/globals.css`; the few colors JS needs (deck.
 
 Astro 7, static output (`dist/`). Sections are rendered to HTML at build time; only four parts hydrate as React islands (`client:visible`): `LocationExplorer`, the amenities `SplitScroll`, `ApartmentTour` and `PriceTable`. React components used without a `client:` directive ship no JS. The Next.js version is kept on the `nextjs-reference` branch.
 
-- `src/pages/index.astro`: section order. `src/layouts/Layout.astro`: head, fonts (Astro fonts API, self-hosted), and the page-wide WhatsApp click listener.
+- `src/pages/index.astro`: section order. `src/components/Nav.astro`: fixed nav with section links and the current-section underline; its height is `--nav-h` in global.css. Sections use the `section-y` utility for vertical spacing. `src/layouts/Layout.astro`: head, fonts (Astro fonts API, self-hosted), and the page-wide WhatsApp click listener.
 - `src/components/sections/*.astro`: one per section; they load images and pass data to islands.
 - `src/data/units.ts`: models, the 36 units, derived `AVAILABLE` / `FROM_PRICE` / `FLOORS`, `totalM2()` (interior + terrace) and the payment `PLAN`. Every section reads from here.
 - `src/data/lot.json`, `places.json`, `routes.json`: lot pin, map places, and driving km/min/route per place. Regenerate routes with `node scripts/build-routes.mjs` after changing the lot or places.
@@ -134,6 +134,7 @@ Rules: every clip starts and ends on a real render; 1080p+, 24–30 fps, no audi
 
 ## Log
 
+- **2026-12-10** · One vertical rhythm for every section (`section-y` utility, 3.5rem on phones, 6rem on desktop); phone steps no longer pad to 75vh. Nav shows the section links on phones too (second row), with the current section underlined. `Nav` is now `Nav.astro`. PR: [#5](https://github.com/itstemo/zentia_landing/pull/5)
 - **2026-12-10** · Map refits to the picked category (phones and desktop); "Todos" goes back to the start view. PR: [#4](https://github.com/itstemo/zentia_landing/pull/4)
 - **2026-12-10** · Mobile map fixes: phones start zoomed on Zentia and nearby places and frame each route when picked; the info card is desktop-only and sits above the route; map credits start collapsed; fixed a rare crash when a route finished drawing. WhatsApp number set via the `WHATSAPP_NUMBER` repo variable.
 - **2026-12-10** · Repo made public, PR #1 merged, site live at https://itstemo.com/zentia_landing/. CI moved to Node 26 LTS (`.nvmrc`) and the latest Pages actions.
