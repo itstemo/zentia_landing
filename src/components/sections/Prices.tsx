@@ -1,25 +1,15 @@
-import { DELIVERY } from "@/data/units";
-import { millions } from "@/lib/format";
-import { getUnits } from "@/components/prices/getUnits";
 import PriceTable from "@/components/prices/PriceTable";
+import SectionHeader from "@/components/ui/SectionHeader";
+import { AVAILABLE, DELIVERY, FROM_PRICE, UNITS } from "@/data/units";
+import { millions } from "@/lib/format";
 
 export default function Prices() {
-  const units = getUnits();
-  const libres = units.filter((u) => u.status === "libre");
-  const min = Math.min(...libres.map((u) => u.price));
-
   return (
-    <section id="precios" className="mx-auto w-full max-w-[1200px] px-5 py-24 md:px-8 md:py-32">
-      <p className="eyebrow">Precios</p>
-      <h2 className="font-display title-caps mt-3 text-4xl text-ink md:text-6xl">Elige tu departamento</h2>
-      <p className="mt-4 text-ink-soft">
-        {libres.length} disponibles de {units.length} · desde {millions(min)} · entrega {DELIVERY}
-      </p>
-
-      <div className="mt-10">
-        <PriceTable units={units} />
-      </div>
-
+    <section id="precios" className="container-page py-24 md:py-32">
+      <SectionHeader eyebrow="Precios" title="Elige tu departamento">
+        {AVAILABLE.length} disponibles de {UNITS.length} · desde {millions(FROM_PRICE)} · entrega {DELIVERY}
+      </SectionHeader>
+      <PriceTable />
       <p className="mt-8 text-xs text-ink-soft">
         Precios de lista 0 en pesos mexicanos, sujetos a cambio sin previo aviso. Consulta precios vigentes. Imágenes y medidas ilustrativas.
       </p>

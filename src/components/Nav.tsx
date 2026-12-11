@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import WhatsAppButton from "@/components/ui/WhatsApp";
 import { WA_GENERAL } from "@/lib/whatsapp";
-import WhatsAppButton from "@/components/ui/WhatsAppButton";
 
 const LINKS = [
   ["#ubicacion", "Ubicación"],
@@ -12,9 +12,9 @@ const LINKS = [
 ] as const;
 
 export default function Nav() {
-  const [solid, setSolid] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    const on = () => setSolid(window.scrollY > 24);
+    const on = () => setScrolled(window.scrollY > 24);
     on();
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
@@ -23,11 +23,10 @@ export default function Nav() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-40 transition-[background-color,box-shadow] duration-300 ${
-        solid ? "bg-sand/90 shadow-[0_1px_0_var(--line)] backdrop-blur-md" : "bg-sand"
-      } text-ink
+        scrolled ? "bg-sand/90 shadow-[0_1px_0_var(--color-line)] backdrop-blur-md" : "bg-sand"
       }`}
     >
-      <nav className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-5 md:px-8">
+      <nav className="container-page flex h-16 items-center justify-between">
         <a href="#top" className="flex items-baseline gap-2" aria-label="Zentia, inicio">
           <span className="font-display text-2xl leading-none tracking-[0.18em] uppercase">Zentia</span>
           <span className="hidden text-[10px] tracking-[0.25em] uppercase opacity-70 sm:inline">Temozón Norte</span>
@@ -39,11 +38,7 @@ export default function Nav() {
             </a>
           ))}
         </div>
-        <WhatsAppButton
-          message={WA_GENERAL}
-          source="nav"
-          className="!px-4 !py-2 text-xs"
-        >
+        <WhatsAppButton message={WA_GENERAL} source="nav" size="sm">
           Contáctanos
         </WhatsAppButton>
       </nav>

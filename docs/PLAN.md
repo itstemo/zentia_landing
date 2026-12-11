@@ -27,22 +27,22 @@ Taken from the brochure (`Document fonts/AdobeFnt24.lst` and pages 3, 10, 16).
 
 | Element | Brochure | On the site now |
 | --- | --- | --- |
-| Heading font | AQRADA (personal-use license) | Cormorant 500/600, uppercase (`.font-display.title-caps`) |
+| Heading font | AQRADA (personal-use license) | Cormorant 500, uppercase (`font-display`, `title-caps`) |
 | Body font | Avenir LT Pro (Light, Book, Black) | Figtree |
 | Serif | Minion Pro | not used yet |
-| Espresso brown | #422e22 | `--green` (primary surfaces, buttons) |
-| Brown text | #3a2a1f | `--ink` |
-| Cream | #ebe6df | `--sand` (page) |
-| Beige | #cdbfae | `--beige` |
-| Teal accent | #2aa995 (the "Z" pin, map frame) | `--clay` (map route, Zentia marker) |
+| Espresso brown | #422e22 | `espresso` (buttons, dark surfaces) |
+| Brown text | #3a2a1f | `ink` |
+| Cream | #ebe6df | `sand` (page) |
+| Beige | #cdbfae | `beige` |
+| Teal accent | #2aa995 (the "Z" pin, map frame) | `teal` (map route, Zentia marker) |
 
-Token names in `src/app/globals.css` are semantic leftovers (green = espresso, clay = teal); a comment there explains it. Rename if it gets confusing.
+Tokens live in `@theme` in `src/app/globals.css`; the few colors JS needs (deck.gl, theme-color) are mirrored in `src/lib/palette.ts`. Layout utilities there: `container-page`, `title-caps`, `eyebrow`.
 
 ## Sections
 
 | # | Section | Built now | Visual slot (placeholder until produced) | Later (drone + 3D) |
 | --- | --- | --- | --- | --- |
-| 1 | Hero / overview | Text left: pitch, 4 key facts, amenities, WhatsApp + "Ver precios" | H1: looping push-in on `Vista Aerea CC.png` | Drone approach with the building tracked in |
+| 1 | Hero / overview | Text left: pitch, 4 key facts, amenities, WhatsApp + "Ver precios" | H1: looping push-in on `Vista Aerea.png` (render shown now) | Drone approach with the building tracked in |
 | 2 | Ubicación | MapLibre + deck.gl map, 12 places, category filters, list, hover/tap draws the drive route and shows km + minutes | (the map is the visual) | Mapbox satellite if needed |
 | 3 | Amenidades | 8 stops as scroll steps (text left) | A1–A8, sticky panel on the right crossfades per step | 360° tour from the building model |
 | 4 | Departamentos | Ceiba/Chaká switch, 4 steps (building → façade → cutaway → interior) with specs; availability list with WhatsApp per unit | F1–F4, same sticky panel | Real fly-through, 360° rooms |
@@ -51,13 +51,16 @@ Token names in `src/app/globals.css` are semantic leftovers (green = espresso, c
 ## Code map
 
 - `src/app/page.tsx`: section order. `layout.tsx`: fonts, metadata.
-- `src/data/units.ts`: units, models, `paymentPlan()`. `src/data/places.ts` + `routes.json`: map places and OSRM routes.
-- `src/lib/whatsapp.ts`: `waLink()`, `trackWhatsApp()` (dispatches `zentia:whatsapp` events; wire to analytics).
-- `src/components/ui/SplitScroll.tsx`: text steps left, sticky visual right. Active step via IntersectionObserver. This is where the scroll-scrubbed image sequences plug in.
+- `src/data/units.ts`: models, the 36 units, derived `AVAILABLE` / `FROM_PRICE` / `FLOORS`, `totalM2()` (interior + terrace) and the payment `PLAN`. Every section reads from here.
+- `src/data/lot.json`, `places.json`, `routes.json`: lot pin, map places, and driving km/min/route per place. Regenerate routes with `node scripts/build-routes.mjs` after changing the lot or places.
+- `public/map-style.json`: OpenFreeMap Positron recolored warm, baked by `node scripts/build-map-style.mjs`.
+- `src/lib/whatsapp.ts`: `waLink()`, the message templates (`WA_GENERAL`, `WA_VISIT`, `unitMessage()`), `trackWhatsApp()` (dispatches `zentia:whatsapp` events; wire to analytics).
+- `src/components/ui/`: `WhatsApp` (link, button, icon), `ToggleGroup` (all filters and the model switch), `SectionHeader`, `Stat`, `VisualSlot`, `SplitScroll`.
+- `SplitScroll`: copy steps left, sticky visual right, active step via IntersectionObserver; copy fades up with CSS scroll-driven animation (`.reveal`). This is where the scroll-scrubbed image sequences plug in.
 - `src/components/ui/VisualSlot.tsx`: shows a render via `next/image` when `src` is set (with an "Imagen ilustrativa" tag), else the "visual pendiente" placeholder.
 - `public/media/*.jpg`: renders resized to 2400 px wide, JPEG q78 (`sips`). Drive files over 10 MB can't be pulled through the connector.
-- `src/components/location/*`: map (react-map-gl/maplibre + deck.gl `MapboxOverlay`). The MapLibre worker is copied to `public/maplibre/` by `npm postinstall` because Turbopack breaks the bundled worker.
-- `src/components/prices/*`: table, payment plan. `getUnits()` is where the Google Sheet fetch goes.
+- `src/components/location/*`: map (react-map-gl/maplibre + deck.gl `MapboxOverlay` for pins and the route; the Zentia pin is a MapLibre `Marker` pulsed in CSS). It only animates for 700 ms while a route draws. The MapLibre worker is copied to `public/maplibre/` by `npm postinstall` because Turbopack breaks the bundled worker.
+- `src/components/prices/*`: table, payment plan. When prices move to a Google Sheet, load it in `src/data/units.ts` so every section updates together.
 
 Run: `npm install && npm run dev` (port 3000). Build: `npm run build`.
 
@@ -118,6 +121,8 @@ Rules: every clip starts and ends on a real render; 1080p+, 24–30 fps, no audi
 - [ ] Floor plan PDFs (`Planos` is empty).
 - [ ] Unit 406 shows 2 baths in the price list; treated as Ceiba 1.5.
 - [ ] Exact lot coordinates; map uses an approximation ~0.5 km north of La Isla.
+- [ ] Distances: the site shows driving km from OSRM, which differ from the brochure's figures (e.g. Periférico: brochure 2.5 km, driving 7.5 km). Confirm the developer is fine with that, or show the brochure figures labeled as straight-line.
+- [ ] Parking m² from the price list (Ceiba 12.5, Chaká 10.5) is no longer shown; "m² totales" is interior + terrace, as in the brochure.
 - [ ] Logo files (the circular "Z" emblem and ZENTIA wordmark) as SVG.
 - [ ] Web licenses for AQRADA and Avenir, or keep the stand-ins.
 - [ ] Show or hide sold units (currently shown, greyed).
@@ -126,5 +131,6 @@ Rules: every clip starts and ends on a real render; 1080p+, 24–30 fps, no audi
 
 ## Log
 
+- **2026-12-10** · Cleanup after an adversarial review: removed GSAP, Lenis and @deck.gl/react; shared `ToggleGroup`, `WhatsAppButton`, `SectionHeader`, `Stat`, `container-page`; one source for units, payment plan and WhatsApp messages; tokens renamed (espresso, teal); map stops re-rendering every frame, style baked to `public/map-style.json`, routes reproducible by script. Fixed: map blank on mobile (0 px height), stray class `}` in nav, Location misaligned, m² totals inconsistent, fake tab semantics. Checked in the browser at 1280×800 and 375×812. PR: [#1](https://github.com/itstemo/zentia_landing/pull/1)
 - **2026-12-10** · Added 8 renders from Drive to the hero, amenities and apartment slots; checked in the browser. PR: [#1](https://github.com/itstemo/zentia_landing/pull/1)
 - **2026-12-10** · Repo created, scaffold and all five sections built with placeholders; map and prices tested in the browser (desktop 1280×800 and mobile 375×812). PR: [#1](https://github.com/itstemo/zentia_landing/pull/1)

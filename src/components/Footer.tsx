@@ -1,7 +1,7 @@
 export default function Footer() {
   return (
-    <footer className="bg-ink px-5 py-14 text-sand/70 md:px-8">
-      <div className="mx-auto grid max-w-[1200px] gap-8 text-sm md:grid-cols-[1fr_2fr]">
+    <footer className="bg-ink py-14 text-sand/70">
+      <div className="container-page grid gap-8 text-sm md:grid-cols-[1fr_2fr]">
         <div>
           <p className="font-display text-3xl text-sand">Zentia</p>
           <p className="mt-2">Avenida Temozón 39466, Temozón Norte, Mérida, Yucatán</p>
