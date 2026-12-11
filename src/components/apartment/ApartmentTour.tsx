@@ -89,7 +89,7 @@ export default function ApartmentTour({ images }: { images: TourImages }) {
   return (
     <>
       <div className="container-page flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-        <SectionHeader eyebrow="Departamentos" title="Dos modelos" accent="un mismo estilo de vida" />
+        <SectionHeader title="Dos modelos" accent="un mismo estilo de vida" />
         <ToggleGroup label="Modelo" hideLabel value={modelId} options={MODEL_OPTIONS} onChange={setModelId} />
       </div>
 
@@ -99,7 +99,7 @@ export default function ApartmentTour({ images }: { images: TourImages }) {
 
       <div className="container-page pt-14 md:pt-20">
         <div className="flex flex-col gap-2 md:flex-row md:items-baseline md:justify-between">
-          <h3 className="title-caps text-3xl md:text-4xl">Disponibles modelo {m.name}</h3>
+          <h3 className="title-caps text-3xl md:text-5xl">Disponibles modelo {m.name}</h3>
           <p className="text-sm text-ink-soft">
             {free.length} de {units.length} disponibles
           </p>
@@ -107,7 +107,7 @@ export default function ApartmentTour({ images }: { images: TourImages }) {
         <ul className="mt-6 divide-y divide-line border-y border-line">
           {free.map((u) => (
             <li key={u.number} className="flex flex-wrap items-center gap-x-6 gap-y-3 py-4">
-              <span className="font-display w-20 text-2xl tabular-nums">{u.number}</span>
+              <span className="font-display w-20 text-3xl tabular-nums">{u.number}</span>
               <span className="w-20 text-sm text-ink-soft">Nivel {u.floor}</span>
               <span className="w-24 text-sm text-ink-soft">{totalM2(m)} m²</span>
               <span className="text-sm tabular-nums">{money(u.price)}</span>

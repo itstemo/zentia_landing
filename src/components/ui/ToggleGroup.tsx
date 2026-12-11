@@ -33,7 +33,7 @@ export default function ToggleGroup<T extends string | number>({
   const s = STYLES[variant];
   return (
     <div className={`flex items-center gap-3 ${className}`}>
-      {!hideLabel && <span className="eyebrow">{label}</span>}
+      {!hideLabel && <span className="label">{label}</span>}
       <div role="group" aria-label={label} className={s.group}>
         {options.map((o) => (
           <button key={o.value} type="button" aria-pressed={o.value === value} onClick={() => onChange(o.value)} className={s.item(o.value === value)}>

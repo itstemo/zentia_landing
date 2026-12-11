@@ -35,7 +35,7 @@ export default function MediaView({ media, sizes, eager = false, tag = true, cla
         />
       )}
       {tag && (
-        <span className="absolute top-4 left-4 rounded-full bg-black/35 px-3 py-1 text-[10px] tracking-[0.18em] text-sand/85 uppercase backdrop-blur-sm">
+        <span className="image-tag left-4">
           Imagen ilustrativa
         </span>
       )}

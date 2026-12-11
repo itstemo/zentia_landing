@@ -66,7 +66,7 @@ export default function PriceTable() {
       <div className="mt-6 border-t border-line">
         <div className={`hidden gap-3 border-b border-line px-6 py-3 md:grid ${GRID}`}>
           {COLUMNS.map((c, i) => (
-            <span key={i} className={`text-xs tracking-[0.12em] text-ink-soft uppercase ${c.right ? "text-right" : ""}`}>
+            <span key={i} className={`text-xs text-ink-soft ${c.right ? "text-right" : ""}`}>
               {c.label}
             </span>
           ))}
