@@ -134,6 +134,7 @@ Rules: every clip starts and ends on a real render; 1080p+, 24–30 fps, no audi
 
 ## Log
 
+- **2026-12-10** · Map refits to the picked category (phones and desktop); "Todos" goes back to the start view. PR: [#4](https://github.com/itstemo/zentia_landing/pull/4)
 - **2026-12-10** · Mobile map fixes: phones start zoomed on Zentia and nearby places and frame each route when picked; the info card is desktop-only and sits above the route; map credits start collapsed; fixed a rare crash when a route finished drawing. WhatsApp number set via the `WHATSAPP_NUMBER` repo variable.
 - **2026-12-10** · Repo made public, PR #1 merged, site live at https://itstemo.com/zentia_landing/. CI moved to Node 26 LTS (`.nvmrc`) and the latest Pages actions.
 - **2026-12-10** · Migrated from Next.js to Astro 7 (static, React islands); the Next.js version stays on the `nextjs-reference` branch. Same markup and look, checked side by side at 1280×800 and 375×812. Island JS on load went from 188 KB to about 75 KB gzipped, and renders are now WebP at 640–2400 px (a phone downloads 40–70 KB per render instead of about 600 KB). Added GitHub Pages workflow; the static build was tested under `/zentia_landing/`. PR: [#1](https://github.com/itstemo/zentia_landing/pull/1)
