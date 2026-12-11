@@ -35,7 +35,7 @@ export default function SplitScroll({ steps }: { steps: Step[] }) {
     <div className="container-page grid grid-cols-1 gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       <ol ref={list}>
         {steps.map((s, i) => (
-          <li key={s.key} className="flex min-h-[75vh] flex-col justify-center py-10 md:min-h-[85vh]">
+          <li key={s.key} className="flex flex-col justify-center py-8 md:min-h-[85vh] md:py-10">
             <div className="mb-6 aspect-[4/3] overflow-hidden rounded-2xl md:hidden">
               <VisualSlot visual={s.visual} source={s.source} image={s.image} alt={s.alt} />
             </div>

@@ -21,8 +21,8 @@ const FACTS = [
 const delay = (ms: number) => `animation-delay: ${ms}ms`;
 ---
 
-<section id="top" class="pt-16">
-  <div class="container-page grid min-h-[calc(100svh-4rem)] grid-cols-1 items-center gap-10 py-12 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+<section id="top" class="pt-(--nav-h)">
+  <div class="container-page grid min-h-[calc(100svh-var(--nav-h))] grid-cols-1 items-center gap-10 py-12 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
     <div>
       <p class="hero-in eyebrow" style={delay(80)}>Temozón Norte · Mérida, Yucatán</p>
       <h1 class="hero-in title-caps mt-5 text-5xl md:text-7xl" style={delay(160)}>

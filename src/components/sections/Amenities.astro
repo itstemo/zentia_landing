@@ -78,12 +78,12 @@ const steps: Step[] = [
 ];
 ---
 
-<section id="amenidades" class="pt-24">
+<section id="amenidades" class="section-y">
   <div class="container-page">
     <SectionHeader eyebrow="Amenidades" title="Todo dentro del edificio" />
   </div>
   <SplitScroll client:visible steps={steps} />
-  <div class="container-page flex flex-col items-start gap-4 pb-24 md:flex-row md:items-center md:justify-between">
+  <div class="container-page flex flex-col items-start gap-4 pt-6 md:flex-row md:items-center md:justify-between">
     <p class="font-display text-3xl">¿Quieres conocer las amenidades en persona?</p>
     <WhatsAppButton message={WA_VISIT} source="amenidades">Agendar una visita</WhatsAppButton>
   </div>
