@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import Map, { Marker, NavigationControl, useControl } from "react-map-gl/maplibre";
-import { setWorkerUrl } from "maplibre-gl";
+import { setWorkerUrl, type Map as MapLibre } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { MapboxOverlay, type MapboxOverlayProps } from "@deck.gl/mapbox";
@@ -22,12 +22,34 @@ const ROUTE_STROKES: { id: string; color: Color; width: number }[] = [
   { id: "route", color: TEAL, width: 4 },
 ];
 
-const lngs = [ZENTIA[0], ...PLACES.map((p) => p.coords[0])];
-const lats = [ZENTIA[1], ...PLACES.map((p) => p.coords[1])];
-const BOUNDS: [[number, number], [number, number]] = [
-  [Math.min(...lngs), Math.min(...lats)],
-  [Math.max(...lngs), Math.max(...lats)],
-];
+type Bounds = [[number, number], [number, number]];
+
+function boundsOf(points: LngLat[]): Bounds {
+  const lngs = points.map((p) => p[0]);
+  const lats = points.map((p) => p[1]);
+  return [
+    [Math.min(...lngs), Math.min(...lats)],
+    [Math.max(...lngs), Math.max(...lats)],
+  ];
+}
+
+// Desktop frames every place. Phones start on Zentia and its closest places, so near pins don't pile up,
+// and frame each route as it is picked.
+const ALL_BOUNDS = boundsOf([ZENTIA, ...PLACES.map((p) => p.coords)]);
+const NEAR_KM = 4.5;
+const NEAR_BOUNDS = boundsOf([ZENTIA, ...PLACES.filter((p) => p.km <= NEAR_KM).map((p) => p.coords)]);
+const PADDING = { top: 60, bottom: 60, left: 50, right: 50 };
+const PHONE = "(max-width: 1023px)"; // matches Tailwind's lg breakpoint
+
+/** On phones, move the camera to the picked route, or back to the start view when nothing is picked. */
+function usePhoneCamera(map: MapLibre | null, active: Place | null) {
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    if (!map || !matchMedia(PHONE).matches) return;
+    const bounds = active ? boundsOf([ZENTIA, ...active.route]) : NEAR_BOUNDS;
+    map.fitBounds(bounds, { padding: PADDING, duration: reduced ? 0 : 600, maxZoom: 15 });
+  }, [map, active, reduced]);
+}
 
 type Props = {
   places: Place[];
@@ -73,12 +95,16 @@ function slice(path: LngLat[], cum: number[], p: number): LngLat[] {
   if (p >= 1) return path;
   const target = cum[cum.length - 1] * p;
   const i = cum.findIndex((d) => d > target);
+  if (i < 1) return path; // float rounding can put target at the full length
   const f = (target - cum[i - 1]) / (cum[i] - cum[i - 1]);
   const [a, b] = [path[i - 1], path[i]];
   return [...path.slice(0, i), [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]];
 }
 
 export default function LocationMap({ places, active, onHover, onSelect }: Props) {
+  const [map, setMap] = useState<MapLibre | null>(null);
+  const [phone] = useState(() => matchMedia(PHONE).matches);
+  usePhoneCamera(map, active);
   const activeId = active?.id ?? null;
   const progress = useRouteProgress(activeId);
   const cum = useMemo(() => (active ? measure(active.route) : []), [active]);
@@ -132,7 +158,12 @@ export default function LocationMap({ places, active, onHover, onSelect }: Props
   return (
     <Map
       mapStyle={asset("/map-style.json")}
-      initialViewState={{ bounds: BOUNDS, fitBoundsOptions: { padding: { top: 60, bottom: 60, left: 50, right: 50 } } }}
+      initialViewState={{ bounds: phone ? NEAR_BOUNDS : ALL_BOUNDS, fitBoundsOptions: { padding: PADDING } }}
+      onLoad={(e) => {
+        // MapLibre opens the compact credits on narrow maps; start them closed, behind the ⓘ button.
+        e.target.getContainer().querySelector(".maplibregl-compact-show")?.classList.remove("maplibregl-compact-show");
+        setMap(e.target);
+      }}
       cooperativeGestures
       locale={{
         "CooperativeGesturesHandler.WindowsHelpText": "Usa Ctrl + scroll para hacer zoom en el mapa",

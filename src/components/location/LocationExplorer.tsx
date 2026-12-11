@@ -28,6 +28,12 @@ export default function LocationExplorer() {
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
+  // A pin tapped on the map brings its card into view, since phones show the place there.
+  const selectFromMap = (id: string | null) => {
+    setSelectedId(id);
+    if (id) document.querySelector(`[data-place="${id}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+  };
+
   const visible = filter === "all" ? PLACES : PLACES.filter((p) => p.category === filter);
   const active = visible.find((p) => p.id === (hoverId ?? selectedId)) ?? null;
 
@@ -38,7 +44,7 @@ export default function LocationExplorer() {
       <div className="mt-6 flex flex-col gap-4 lg:h-[70vh] lg:flex-row">
         <ul className="flex gap-2 overflow-x-auto pb-2 lg:w-80 lg:shrink-0 lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:pr-1 lg:pb-0">
           {visible.map((p) => (
-            <li key={p.id} className="shrink-0 max-lg:w-64">
+            <li key={p.id} data-place={p.id} className="shrink-0 max-lg:w-64">
               <button
                 type="button"
                 aria-pressed={p.id === selectedId}
@@ -68,13 +74,14 @@ export default function LocationExplorer() {
         <div className="relative h-[60vh] min-h-[360px] overflow-hidden rounded-2xl border border-line bg-sand-2 lg:h-auto lg:flex-1">
           {isClient ? (
             <Suspense fallback={<MapLoading />}>
-              <LocationMap places={visible} active={active} onHover={setHoverId} onSelect={setSelectedId} />
+              <LocationMap places={visible} active={active} onHover={setHoverId} onSelect={selectFromMap} />
             </Suspense>
           ) : (
             <MapLoading />
           )}
           {active && (
-            <div className="pointer-events-none absolute bottom-8 left-3 max-w-[16rem] rounded-xl bg-sand/95 px-4 py-3 text-xs text-ink-soft shadow-lg ring-1 ring-line backdrop-blur">
+            // Phones already show the active place in its card above the map, so this is desktop only.
+            <div className="pointer-events-none absolute bottom-8 left-3 z-10 max-w-[16rem] max-lg:hidden rounded-xl bg-sand/95 px-4 py-3 text-xs text-ink-soft shadow-lg ring-1 ring-line backdrop-blur">
               <div className="flex items-center gap-2">
                 <Dot place={active} />
                 {CATEGORY_LABEL[active.category]}
