@@ -35,7 +35,7 @@ function Pill({ status }: { status: Status }) {
 
 function Chevron({ open }: { open: boolean }) {
   return (
-    <svg viewBox="0 0 12 12" className={`h-3 w-3 text-ink-soft transition-transform duration-300 ${open ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+    <svg viewBox="0 0 12 12" className={`h-3 w-3 text-ink-soft transition-transform duration-200 ease-out ${open ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
       <path d="M2 4.5l4 4 4-4" />
     </svg>
   );
@@ -90,7 +90,7 @@ export default function PriceTable() {
                 aria-controls={sold ? undefined : panelId}
                 onClick={() => setOpen(isOpen ? null : u.number)}
                 className={`block w-full text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-espresso ${
-                  sold ? "cursor-default" : "cursor-pointer hover:bg-sand-2"
+                  sold ? "cursor-default" : "cursor-pointer hover:bg-sand-2 active:bg-sand-2"
                 }`}
               >
                 {/* Desktop */}
@@ -133,7 +133,7 @@ export default function PriceTable() {
                   role="region"
                   aria-labelledby={btnId}
                   inert={!isOpen}
-                  className={`grid transition-[grid-template-rows] duration-300 ease-out ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+                  className={`grid transition-[grid-template-rows] duration-250 ease-out ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
                 >
                   <div className="overflow-hidden">
                     <PaymentPlan unit={u} />

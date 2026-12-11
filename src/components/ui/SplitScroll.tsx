@@ -57,14 +57,14 @@ export default function SplitScroll({ steps }: { steps: Step[] }) {
               <div
                 key={s.key}
                 aria-hidden={i !== active}
-                className={`absolute inset-0 transition-[opacity,scale] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${i === active ? "" : "scale-[1.04] opacity-0"}`}
+                className={`absolute inset-0 transition-[opacity,scale] duration-500 ease-out ${i === active ? "" : "scale-[1.04] opacity-0 motion-reduce:scale-100"}`}
               >
                 <VisualSlot visual={s.visual} source={s.source} media={s.media} />
               </div>
             ))}
             <div className="absolute right-4 bottom-4 flex gap-1.5" aria-hidden>
               {steps.map((s, i) => (
-                <span key={s.key} className={`h-1.5 rounded-full bg-sand transition-all duration-300 ${i === active ? "w-6" : "w-1.5 opacity-40"}`} />
+                <span key={s.key} className={`h-1.5 rounded-full bg-sand transition-[width,opacity] duration-200 ease-out ${i === active ? "w-6" : "w-1.5 opacity-40"}`} />
               ))}
             </div>
           </div>

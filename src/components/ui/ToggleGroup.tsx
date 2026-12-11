@@ -3,12 +3,12 @@ type Option<T> = { value: T; label: string };
 const STYLES = {
   segmented: {
     group: "inline-flex rounded-full border border-line p-1",
-    item: (on: boolean) => `rounded-full px-4 py-1.5 text-sm transition-colors ${on ? "bg-espresso text-sand" : "text-ink-soft hover:text-ink"}`,
+    item: (on: boolean) => `pressable rounded-full px-4 py-1.5 text-sm ${on ? "bg-espresso text-sand" : "text-ink-soft hover:text-ink"}`,
   },
   chips: {
     group: "flex flex-wrap gap-2",
     item: (on: boolean) =>
-      `rounded-full border px-4 py-1.5 text-sm transition-colors ${on ? "border-espresso bg-espresso text-sand" : "border-line text-ink-soft hover:border-espresso-2 hover:text-ink"}`,
+      `pressable rounded-full border px-4 py-1.5 text-sm ${on ? "border-espresso bg-espresso text-sand" : "border-line text-ink-soft hover:border-espresso-2 hover:text-ink"}`,
   },
 };
 
