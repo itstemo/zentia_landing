@@ -2,7 +2,7 @@
 
 > **For future agent sessions:** read this file first. Update the **Status** table and the **Log** at the end of every session, and link the PR you opened. This file is the source of truth for the plan.
 
-A one-page scrolling site for Zentia that turns the brochure and renders into five interactive sections, each ending in a WhatsApp call to action. Sections 1, 2 and 5 work with what we have today. Sections 3 and 4 start with AI video made from the renders and get upgraded when the drone footage and 3D models arrive.
+A one-page scrolling site for Zentia that turns the brochure and renders into five interactive sections, each ending in a WhatsApp call to action. Sections 1, 2 and 5 work with what we have today. Section 3 uses render steps. The hero previews the orbit. Section 4 uses model-specific render transitions.
 
 ## Project facts
 
@@ -42,10 +42,10 @@ Tokens live in `@theme` in `src/app/globals.css`; the few colors JS needs (deck.
 
 | # | Section | Built now | Visual slot (placeholder until produced) | Later (drone + 3D) |
 | --- | --- | --- | --- | --- |
-| 1 | Hero / overview | Text left: pitch, 4 key facts, amenities, WhatsApp + "Ver precios" | H1: looping push-in on `Vista Aerea.png` (render shown now) | Drone approach with the building tracked in |
+| 1 | Hero / overview | Text left: pitch, 4 key facts, amenities, WhatsApp + "Ver precios" | Scroll from the aerial to the street facade | Drone approach with the building tracked in |
 | 2 | Ubicación | MapLibre + deck.gl map, 12 places, category filters, list, hover/tap draws the drive route and shows km + minutes | (the map is the visual) | Mapbox satellite if needed |
 | 3 | Amenidades | 8 stops as scroll steps (text left) | A1–A8, sticky panel on the right crossfades per step | 360° tour from the building model |
-| 4 | Departamentos | Ceiba/Chaká switch, 4 steps (building → façade → cutaway → interior) with specs; availability list with WhatsApp per unit | F1–F4, same sticky panel | Real fly-through, 360° rooms |
+| 4 | Departamentos | Ceiba/Chaká switch, cutaway to living room with specs; availability list with WhatsApp per unit | Scroll video, interactive floor plans and linked AI panoramas | Real fly-through, 360° rooms |
 | 5 | Precios | 36-unit table, filters, expanding payment plan per unit, WhatsApp per unit | none | data from a Google Sheet |
 
 ## Code map
@@ -60,7 +60,7 @@ Astro 7, static output (`dist/`). Sections are rendered to HTML at build time; o
 - `src/lib/whatsapp.ts`: `waLink()` and the message templates (`WA_GENERAL`, `WA_VISIT`, `unitMessage()`). Links carry `data-wa="<source>"`; `Layout.astro` turns clicks into `zentia:whatsapp` events (wire to analytics).
 - `src/components/ui/`: `WhatsApp` (link, button, icon), `ToggleGroup` (all filters and the model switch), `SectionHeader` (caps title plus an optional italic `accent` line), `Stat`, `VisualSlot`, `SplitScroll`.
 - `src/lib/media.ts` + `src/components/media/`: every visual slot takes a `Media` (`image` or `video` today) and renders through `MediaView`; `VisualSlot` (scroll-tour panels) wraps it with the "visual pendiente" placeholder. `ScrollScene.astro` pins a stage while you scroll through its `length` and exposes progress as the CSS view timeline `--scene`; the hero uses it. `ImageBreak.astro` is the full-width render between sections.
-- **Where the 3D work plugs in:** (1) add a `sequence` kind to `Media` (frames plus a progress-driven canvas player) and a case in `MediaView`; (2) the scroll-scrubbed building rotation goes in a `ScrollScene` in place of the façade `ImageBreak` before Precios; (3) the fly-in from far to inside the apartment replaces the hero's media in its `ScrollScene`, or opens Departamentos; (4) the interactive 3D tour is another `Media` kind (an embed) in a tour step or its own section.
+- **Where the 3D work plugs in:** See the [December 14 proposal](TOURS.md) for the hero orbit, two cutaway approaches and planned linked panoramas. Keep the delivery image before Precios.
 - `SplitScroll`: copy steps left, sticky visual right, active step via IntersectionObserver; copy fades up with CSS scroll-driven animation (`.reveal`). This is where the scroll-scrubbed image sequences plug in.
 - `src/assets/media/*.jpg`: renders (2400 px masters). `src/lib/images.ts` emits each as WebP at 640/1024/1600/2400 px at build time; `responsiveImage()` returns it as `Media`. Drive files over 10 MB can't be pulled through the connector.
 - `src/components/location/*`: map (react-map-gl/maplibre + deck.gl `MapboxOverlay` for pins and the route; the Zentia pin is a MapLibre `Marker` pulsed in CSS). It only animates for 700 ms while a route draws. The MapLibre worker is bundled as its own file in builds; in dev a small middleware in `astro.config.mjs` serves it raw.
@@ -78,10 +78,10 @@ Run: `npm install && npm run dev` (port 3000). Check: `npm run check`. Build: `n
 | Section 1 hero (text + visual slot) | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 2 map with animated routes | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 3 amenities scroll scaffold | Done (placeholders) | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
-| Section 4 apartment scroll + availability list | Done (placeholders, plans disabled) | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
+| Section 4 apartment scroll + availability list | Render transition and room gallery, plan downloads disabled | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 5 prices + payment plan | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Real renders in `src/assets/media` (hero, alberca, terraza social, cowork, acceso, aerial, façade, Chaká cutaway, both living rooms) | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
-| Renders still missing: Ceiba cutaway (`ISO 1.jpg`, over the 10 MB connector limit), rooftop, asadores, gimnasio, estacionamiento (12 MB) | To do: download by hand or use brochure pages | |
+| Renders still missing: rooftop, asadores, gimnasio, estacionamiento (12 MB) | To do: download by hand or use brochure pages | |
 | AI shots round 1 (H1, A1–A8, F1–F5, P1) | To do | |
 | Scroll-scrubbed image sequence player in `SplitScroll` | To do | |
 | Prices from Google Sheet via API route | To do | |
@@ -91,7 +91,7 @@ Run: `npm install && npm run dev` (port 3000). Check: `npm run check`. Build: `n
 | Exact lot coordinates (`src/data/lot.json`) | Done | [#8](https://github.com/itstemo/zentia_landing/pull/8) |
 | Tab icon and link preview (logo) | Done; regenerate with `node scripts/build-brand.mjs` | [#8](https://github.com/itstemo/zentia_landing/pull/8) |
 | GitHub Pages config and workflow (`itstemo.com/zentia_landing`) | Live at https://itstemo.com/zentia_landing/ (deploys on every push to `main`) | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
-| Drone footage, 3D models | Waiting on assets | |
+| [Building orbit and apartment tours](TOURS.md) | Local exterior orbit, both apartment fly-ins and interactive panoramas ready. Ceiba uses 8K with a 4K fallback. Chaká retains GPU upscaling. Both preserve zoom between rooms. Furnished interiors and real site imagery pending. | Local plan |
 
 ## AI media plan
 
@@ -136,6 +136,24 @@ Rules: every clip starts and ends on a real render; 1080p+, 24–30 fps, no audi
 - [ ] Legal review of price and payment wording (NOM-247-SE-2021).
 
 ## Log
+
+- **2026-12-14** · Kept zoom and tilt across room changes in both tours. The outgoing panorama stays visible until the next room loads, then dissolves over half a second. Verified delayed loading, zoomed navigation, rapid selection and reduced motion. Local only.
+
+- **2026-12-14** · Generated four Ceiba panoramas with Nano Banana 3. Each room loads an 8K or 4K WebP. Both tours start and reset at maximum field of view. Removed the original-render toggle, zoom-out button and transition caption. Local only.
+
+- **2026-12-14** · Increased apartment render quality and added 2× GPU texture reconstruction for the six panoramas. Added animated fans, vents and foliage to furnished views, pause controls and reduced-motion support. See [tour notes](TOURS.md). Local only, no PR.
+
+- **2026-12-14** · Connected both apartment fly-ins to interactive plans and six illustrative AI panoramas with original renders available. Four Ceiba stops and six Chaká stops. Shared bedroom and bathroom references, limited Chaká kitchen. Local preview only. No PR.
+
+- **2026-12-14** · Replaced the three 720p tests with five-second 1080p clips at 48 fps. Verified scrolling in both directions, model switching, gallery navigation, reduced motion and failed video requests in Chromium. Local only. See [encoding notes](FLIGHT-TEST.md).
+
+- **2026-12-14** · Generated one Ceiba clip via Gemini Omni 1.2 Flash. Integrated 120 silent frames with scroll seeking, verified forward and reverse desktop and mobile. Chaká still uses the render transition. Local only.
+
+- **2026-12-14** · Separated the hero orbit from the apartment fly-ins. Replaced the apartment mesh with studio renders. [Test frames and production brief](FLIGHT-TEST.md). Local preview only.
+
+- **2026-12-14** · Three.js scroll preview in Departamentos, local GLB from SketchUp, Ceiba cutaway added and reduced-motion stills retained. See [tour notes](TOURS.md). Local only, no deployment or PR.
+
+- **2026-12-14** · [Tour production proposal](TOURS.md) and asset review. Inspected all five floor projections and unused component assemblies. Neither furnished apartment is complete in the supplied SketchUp model. Local documentation only, no PR.
 
 - **2026-12-11** · Production bug: Lightning CSS (Tailwind's build step) folded every `animation` + `animation-timeline` pair into one shorthand that Chrome rejects, so on the live site none of the scroll animations ran (hero zoom and copy fade, image-break zoom, text reveals, nav background, FAB reveal). Dev was fine, since it isn't minified. Rules are now written as longhands; verified on an `astro preview` build. Check scroll effects on a production build from now on. PR: [#11](https://github.com/itstemo/zentia_landing/pull/11)
 - **2026-12-11** · Review with Google's `gemini-frontend-design` skill (installed in user skills). Fixed: mobile WhatsApp button hidden over the hero (it covered "Ver precios"; fades in past the hero via a scroll timeline); "Imagen ilustrativa", filter labels, stat labels and table headers in sentence case at 13px (nothing smaller on the page); section eyebrows, hero and image-break kickers, and the `01 / 04` counters removed; hero stat strip and amenity tags replaced by one wrapping line of facts; body type on three steps (13/14/18px, `--text-xs` is 13px), h3s on 30/48px. Not done (own PR): transparent nav over the hero, connected location filter. Kept against the skill: brochure palette and serif pairing, italic accent lines, brochure copy. PR: [#10](https://github.com/itstemo/zentia_landing/pull/10)

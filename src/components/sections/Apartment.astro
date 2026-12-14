@@ -1,23 +1,69 @@
 ---
 import ApartmentTour, { type TourImages } from "@/components/apartment/ApartmentTour";
 import { responsive } from "@/lib/images";
-import aerial from "@/assets/media/vista-aerea.jpg";
-import ceibaSala from "@/assets/media/ceiba-sala.jpg";
+import ceibaIso from "@/assets/media/ceiba-iso.jpg";
 import chakaIso from "@/assets/media/chaka-iso.jpg";
-import chakaSala from "@/assets/media/chaka-sala.jpg";
-import facade from "@/assets/media/fachada-2.jpg";
+import salaTipo1 from "@/assets/media/ceiba-sala.jpg";
+import salaTipo2 from "@/assets/media/chaka-sala.jpg";
+import kitchen1 from "@/assets/media/cocina-1.jpg";
+import kitchen2 from "@/assets/media/cocina-2.jpg";
+import bedroom from "@/assets/media/recamara.jpg";
+import ceibaPlan from "@/assets/media/ceiba-plan.jpg";
+import chakaPlan from "@/assets/media/chaka-plan.jpg";
+import bath2 from "@/assets/media/bath-2.jpg";
+import bath from "@/assets/media/bath.jpg";
 
-// ISO 1.jpg (Ceiba cutaway) is over the Drive connector's 10 MB limit; add it to src/assets/media by hand.
+import { getImage } from "astro:assets";
+import ceibaPano from "@/assets/media/ceiba-4096.webp?url";
+import ceibaHD from "@/assets/media/ceiba-8192.webp?url";
+import chakaPano from "@/assets/media/chaka-pano.png";
+import ceibaKitchen from "@/assets/media/ceiba-cocina-4096.webp?url";
+import ceibaKitchenHD from "@/assets/media/ceiba-cocina-8192.webp?url";
+import ceibaBed from "@/assets/media/ceiba-cuarto-4096.webp?url";
+import ceibaBedHD from "@/assets/media/ceiba-cuarto-8192.webp?url";
+import ceibaBath from "@/assets/media/ceiba-bano-4096.webp?url";
+import ceibaBathHD from "@/assets/media/ceiba-bano-8192.webp?url";
+import chakaKitchen from "@/assets/media/chaka-kitchen-pano.png";
+import bedPano from "@/assets/media/bed-pano.png";
+import bathPano from "@/assets/media/bath-pano.png";
+
+const tourImage = (src: ImageMetadata) => responsive(src, 93);
+const pano = async (src: ImageMetadata) => (await getImage({ src, format: "webp", quality: 100 })).src;
+
+// Provisional. The furnished one-bedroom plan is labeled Tipo 2. Its side
+// counter and window match Sala 2. The studio supplied shared bath and bedroom shots.
 const images: TourImages = {
-  aerial: await responsive(aerial),
-  facade: await responsive(facade),
+  bedroom: await tourImage(bedroom),
+  bath2: await tourImage(bath2),
+  bath: await tourImage(bath),
   models: {
-    ceiba: { sala: await responsive(ceibaSala) },
-    chaka: { iso: await responsive(chakaIso), sala: await responsive(chakaSala) },
+    ceiba: {
+      panos: {
+        living: { src: ceibaPano, high: ceibaHD },
+        kitchen: { src: ceibaKitchen, high: ceibaKitchenHD },
+        bed: { src: ceibaBed, high: ceibaBedHD },
+        bath: { src: ceibaBath, high: ceibaBathHD },
+      },
+      plan: await tourImage(ceibaPlan),
+      iso: await tourImage(ceibaIso),
+      sala: await tourImage(salaTipo2),
+      kitchen: await tourImage(kitchen2),
+    },
+    chaka: {
+      panos: {
+        living: { src: await pano(chakaPano) },
+        kitchen: { src: await pano(chakaKitchen) },
+        bed: { src: await pano(bedPano) },
+        bath: { src: await pano(bathPano) },
+      },
+      plan: await tourImage(chakaPlan),
+      iso: await tourImage(chakaIso),
+      sala: await tourImage(salaTipo1),
+      kitchen: await tourImage(kitchen1),
+    },
   },
 };
 ---
-
-<section id="departamentos" class="section-y">
+<section id="departamentos" class="pb-16">
   <ApartmentTour client:visible images={images} />
 </section>

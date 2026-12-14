@@ -303,3 +303,18 @@ p {
     animation-name: fade-in;
   }
 }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-shade {
+      animation: clear-view linear both;
+      animation-timeline: --scene;
+      animation-range: contain 10% contain 80%;
+    }
+  }
+}
+@keyframes clear-view { to { opacity: .05 } }
+@media (prefers-reduced-motion: reduce) {
+  #top.scroll-scene { height: 100svh; }
+}
+html:has(dialog[open]) { overflow: hidden; }

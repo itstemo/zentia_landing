@@ -6,11 +6,12 @@ import { DELIVERY, FROM_PRICE, UNITS } from "@/data/units";
 import { millions } from "@/lib/format";
 import { responsiveImage } from "@/lib/images";
 import { WA_GENERAL } from "@/lib/whatsapp";
-import aerial from "@/assets/media/vista-aerea.jpg";
+import exterior from "@/assets/flights/exterior.mp4";
+import aerial from "@/assets/media/aerial-orbit.png";
 
 const FACTS = [`${UNITS.length} departamentos`, "1 y 2 recámaras", `desde ${millions(FROM_PRICE)}`, `entrega ${DELIVERY}`];
 
-// H1 in docs/PLAN.md: a slow push-in video replaces this render (kind "video"), then the fly-in sequence.
+// Keep the full-resolution aerial as the initial frame and reduced-motion fallback.
 const media = await responsiveImage(aerial, "Vista aérea de Zentia rodeado de vegetación en Temozón Norte");
 
 // Staggered entrance for the copy; the image is not faded so it can paint as the LCP right away.
@@ -18,15 +19,16 @@ const delay = (ms: number) => `animation-delay: ${ms}ms`;
 ---
 
 <!-- Full-screen aerial with the copy over it. While pinned, the image pushes in and the copy lifts away. -->
-<ScrollScene id="top" length={160} class="pt-(--nav-h)">
+<ScrollScene id="top" length={225} class="pt-(--nav-h)">
   <div class="hero-settle absolute inset-0">
-    <div class="scene-zoom absolute inset-0">
-      <MediaView media={media} sizes="100vw" eager tag={false} />
+    <div class="absolute inset-0">
+      <MediaView media={media} sizes="(max-width: 900px) 180svh, 125vw" eager tag={false} />
+      <video aria-hidden="true" muted playsinline preload="none" data-clip={exterior} class="absolute inset-0 size-full object-cover opacity-0"></video>
     </div>
   </div>
-  <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/0"></div>
+  <div class="absolute inset-0 bg-gradient-to-t hero-shade from-black/80 via-black/35 to-black/0"></div>
   <span class="image-tag right-4">
-    Imagen ilustrativa
+    Imagen ilustrativa · IA
   </span>
   <div class="scene-lift absolute inset-x-0 bottom-0 pb-10 text-sand md:pb-16">
     <div class="container-page">
@@ -50,3 +52,39 @@ const delay = (ms: number) => `animation-delay: ${ms}ms`;
 <ul class="container-page flex flex-wrap gap-x-8 gap-y-1 pt-12 text-lg text-ink-soft tabular-nums md:pt-16">
   {FACTS.map((f) => <li class="whitespace-nowrap">{f}</li>)}
 </ul>
+
+<script>
+  import { scrub } from "@/components/media/scrub";
+  const hero = document.querySelector<HTMLElement>("#top")!;
+  const video = hero.querySelector("video")!;
+  const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+  let player: ReturnType<typeof scrub> | undefined;
+  let raf = 0;
+  function draw() {
+    raf = 0;
+    const rect = hero.getBoundingClientRect();
+    const travel = rect.height - video.clientHeight - parseFloat(getComputedStyle(hero).paddingTop);
+    const p = Math.max(0, Math.min(1, -rect.top / Math.max(1, travel)));
+    player?.set(p);
+    // Retain the high-resolution poster while the camera is stationary.
+    video.style.opacity = video.dataset.ready === "yes" ? String(Math.min(1, p * 35)) : "0";
+  }
+  function queue() {
+    if (player && !raf) raf = requestAnimationFrame(draw);
+  }
+  function sync() {
+    player?.dispose();
+    player = undefined;
+    video.style.opacity = "0";
+    if (!motion.matches) return;
+    player = scrub(video, video.dataset.clip!, (visible) => {
+      video.dataset.ready = visible ? "yes" : "no";
+      queue();
+    });
+    queue();
+  }
+  motion.addEventListener("change", sync);
+  addEventListener("scroll", queue, { passive: true });
+  new ResizeObserver(queue).observe(hero);
+  sync();
+</script>
