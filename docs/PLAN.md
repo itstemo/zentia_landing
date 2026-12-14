@@ -91,7 +91,7 @@ Run: `npm install && npm run dev` (port 3000). Check: `npm run check`. Build: `n
 | Exact lot coordinates (`src/data/lot.json`) | Done | [#8](https://github.com/itstemo/zentia_landing/pull/8) |
 | Tab icon and link preview (logo) | Done; regenerate with `node scripts/build-brand.mjs` | [#8](https://github.com/itstemo/zentia_landing/pull/8) |
 | GitHub Pages config and workflow (`itstemo.com/zentia_landing`) | Live at https://itstemo.com/zentia_landing/ (deploys on every push to `main`) | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
-| [Building orbit and apartment tours](TOURS.md) | Local exterior orbit, both apartment fly-ins and interactive panoramas ready. Ceiba uses 8K with a 4K fallback. Chaká retains GPU upscaling. Both preserve zoom between rooms. Furnished interiors and real site imagery pending. | Local plan |
+| [Building orbit and apartment tours](TOURS.md) | Both models use 8K with 4K fallbacks. Chaká’s six stops and kitchen rotation are ready for review. | [#12](https://github.com/itstemo/zentia_landing/pull/12) |
 
 ## AI media plan
 
@@ -136,6 +136,10 @@ Rules: every clip starts and ends on a real render; 1080p+, 24–30 fps, no audi
 - [ ] Legal review of price and payment wording (NOM-247-SE-2021).
 
 ## Log
+
+- **2026-12-14** · Upgraded all six Chaká stops to 8K with 4K fallbacks. Verified both texture sizes and room links. Check living room furniture from the kitchen before approval.
+
+- **2026-12-14** · [#12](https://github.com/itstemo/zentia_landing/pull/12) merged. The GitHub Pages deployment succeeded for the exterior, fly-ins, room transitions and Ceiba 8K pilot.
 
 - **2026-12-14** · Kept zoom and tilt across room changes in both tours. The outgoing panorama stays visible until the next room loads, then dissolves over half a second. Verified delayed loading, zoomed navigation, rapid selection and reduced motion. Local only.
 

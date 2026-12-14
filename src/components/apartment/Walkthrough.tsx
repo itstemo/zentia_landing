@@ -43,7 +43,10 @@ function route(images: TourImages, model: ModelId): Stop[] {
             [0, -119],
             [2, 165],
           ]
-        : [],
+        : [
+            [0, -144],
+            [2, 133],
+          ],
     },
     {
       name: one ? "Recámara" : "Recámara 1",
@@ -69,12 +72,12 @@ function route(images: TourImages, model: ModelId): Stop[] {
         name: "Recámara 2",
         photo: images.bedroom,
         interior: "bed",
-        ...m.panos.bed,
+        ...images.models.chaka.panos.bed2,
         x: 26,
         y: 77,
         links: [[5, 20]],
       },
-      { name: "Baño 2", photo: images.bath2, ...m.panos.bath, x: 51, y: 78, links: [[4, -75]] },
+      { name: "Baño 2", photo: images.bath2, ...images.models.chaka.panos.bath2, x: 51, y: 78, links: [[4, 180]] },
     );
   return stops;
 }
@@ -89,7 +92,6 @@ function Panorama({
   setShown,
   stops,
   index,
-  limited,
   go,
   fallback,
   paused,
@@ -100,7 +102,6 @@ function Panorama({
   setShown: (index: number) => void;
   stops: Stop[];
   index: number;
-  limited: boolean;
   go: (i: number) => void;
   fallback: () => void;
   paused: boolean;
@@ -132,8 +133,8 @@ function Panorama({
   useEffect(() => viewer?.pause(paused), [viewer, paused]);
   useEffect(() => {
     if (!viewer) return;
-    return viewer.show({ src: stop.src, high: stop.high, interior: stop.interior, limited }, () => setShown(index));
-  }, [viewer, index, limited, stop.src, stop.high, stop.interior, setShown]);
+    return viewer.show({ src: stop.src, high: stop.high, interior: stop.interior }, () => setShown(index));
+  }, [viewer, index, stop.src, stop.high, stop.interior, setShown]);
   const ready = shown === index;
   return (
     <div aria-busy={!ready} className="absolute inset-0">
@@ -162,7 +163,7 @@ function Panorama({
         </button>
       ))}
       {shown !== undefined && (
-        <div className="absolute right-4 top-1/2 flex -translate-y-1/2 flex-col gap-2">
+        <div className="absolute right-4 top-1/3 flex -translate-y-1/2 flex-col gap-2 md:top-1/2">
           {stops[shown].interior && !reduced && (
             <button
               className={circle}
@@ -209,7 +210,6 @@ export default function Walkthrough({
     stop = stops[index],
     m = images.models[model];
   const caption = failed ? index : (shown ?? index);
-  const limited = model === "chaka" && index === 1;
   const go = (i: number) => {
     setIndex((i + stops.length) % stops.length);
     setPlan(false);
@@ -276,7 +276,6 @@ export default function Walkthrough({
           setShown={setShown}
           stops={stops}
           index={index}
-          limited={limited}
           go={go}
           fallback={showFallback}
           paused={paused}
@@ -286,20 +285,13 @@ export default function Walkthrough({
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 bg-gradient-to-b from-black/80 to-transparent p-5 pb-12 md:p-9 md:pb-16">
         <div aria-live="polite">
           <p className="text-xs uppercase tracking-[.18em]">
-            {MODELS[model].name} ·{" "}
-            {plan
-              ? "Distribución"
-              : failed
-                ? "Vista fija"
-                : model === "chaka" && caption === 1
-                  ? "Vista parcial · IA"
-                  : "360° · IA"}
+            {MODELS[model].name} · {plan ? "Distribución" : failed ? "Vista fija" : "360° · IA"}
           </p>
           <h3 className="font-display mt-1 text-4xl md:text-6xl">{plan ? "Elige un espacio" : stops[caption].name}</h3>
           <p className="mt-1 text-xs">
             {plan
               ? "Planta ilustrativa"
-              : (caption >= 2 ? "Referencia compartida" : "Imagen ilustrativa") +
+              : (caption >= 2 && caption <= 4 ? "Referencia compartida" : "Imagen ilustrativa") +
                 (failed ? "" : " · Arrastra para girar")}
           </p>
         </div>

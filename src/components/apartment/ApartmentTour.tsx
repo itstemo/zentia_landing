@@ -10,20 +10,21 @@ import { MODELS, UNITS, totalM2, type ModelId } from "@/data/units";
 import { money } from "@/lib/format";
 import { unitMessage } from "@/lib/whatsapp";
 
+type Pano = { src: string; high: string };
+
 export interface TourImages {
   bedroom: Img;
   bath: Img;
   bath2: Img;
-  models: Record<
-    ModelId,
-    {
-      panos: Record<"living" | "kitchen" | "bed" | "bath", { src: string; high?: string }>;
+  models: {
+    [M in ModelId]: {
+      panos: Record<"living" | "kitchen" | "bed" | "bath" | (M extends "chaka" ? "bed2" | "bath2" : never), Pano>;
       plan: Img;
       iso: Img;
       sala: Img;
       kitchen: Img;
-    }
-  >;
+    };
+  };
 }
 
 const MODEL_OPTIONS = Object.values(MODELS).map((m) => ({ value: m.id, label: `${m.name} · ${m.bedrooms} rec.` }));

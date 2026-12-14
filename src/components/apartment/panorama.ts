@@ -1,5 +1,4 @@
 import { atmosphere, type Interior } from "./atmosphere";
-import { enhance } from "./enhance";
 import {
   Mesh,
   MeshBasicMaterial,
@@ -16,7 +15,7 @@ import {
 const WIDEST = 0.82;
 
 export type Framing = { zoom?: number; pitch?: number };
-type Room = { src: string; high?: string; interior?: Interior; limited: boolean };
+type Room = { src: string; high?: string; interior?: Interior };
 
 // Keep the camera and WebGL context alive between rooms. Only the current
 // panorama occupies GPU memory while the destination image is downloading.
@@ -32,11 +31,9 @@ export function mount(canvas: HTMLCanvasElement, cover: HTMLCanvasElement, frami
   sphere.scale(1, 1, -1);
   let material: MeshBasicMaterial | undefined;
   let effects: ReturnType<typeof atmosphere> | undefined;
-  let enhanced: ReturnType<typeof enhance>;
   let texture: Texture | undefined;
   let live = true,
     loaded = false,
-    limited = false,
     yaw = 0,
     pitch = framing.pitch ?? 0,
     zoom = framing.zoom ?? WIDEST;
@@ -68,7 +65,6 @@ export function mount(canvas: HTMLCanvasElement, cover: HTMLCanvasElement, frami
     effects?.dispose();
     scene.clear();
     material?.dispose();
-    enhanced?.dispose();
     texture?.dispose();
   }
 
@@ -96,12 +92,10 @@ export function mount(canvas: HTMLCanvasElement, cover: HTMLCanvasElement, frami
         releaseRoom();
         texture = next;
         texture.colorSpace = SRGBColorSpace;
-        enhanced = enhance(renderer, texture);
-        material = new MeshBasicMaterial({ map: enhanced?.texture ?? texture });
+        material = new MeshBasicMaterial({ map: texture });
         scene.add(new Mesh(sphere, material));
         effects = interior ? atmosphere(scene, material, interior) : undefined;
         effects?.advance(elapsed);
-        limited = room.limited;
         // Each panorama's zero heading points at its own main feature.
         yaw = 0;
         pins = Array.from(canvas.parentElement!.querySelectorAll<HTMLElement>("[data-bearing]"));
@@ -159,11 +153,6 @@ export function mount(canvas: HTMLCanvasElement, cover: HTMLCanvasElement, frami
     camera.fov = vfov;
     camera.updateProjectionMatrix();
     pitch = Math.max(-0.66, Math.min(0.66, pitch));
-    // Exclude the invented reverse view of Chaká's kitchen.
-    if (limited) {
-      yaw = Math.max(-0.38, Math.min(0.75, yaw));
-      pitch = Math.max(-0.3, Math.min(0.3, pitch));
-    }
     framing.zoom = zoom;
     framing.pitch = pitch;
     camera.lookAt(Math.cos(yaw), Math.tan(pitch), Math.sin(yaw));
