@@ -4,3 +4,9 @@ dist/
 .env*
 .DS_Store
 npm-debug.log*
+
+# Local design originals from Drive
+/assets/source/
+
+# Optional local SketchUp projection experiment
+/public/models/zentia.glb
