@@ -77,7 +77,7 @@ Run: `npm install && npm run dev` (port 3000). Check: `npm run check`. Build: `n
 | Brochure palette and font stand-ins | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 1 hero (text + visual slot) | Recut exterior with a slower finish | [#15](https://github.com/itstemo/zentia_landing/pull/15), [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 2 map with animated routes | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
-| Section 3 amenities | Five full-width renders with direct navigation, pause, reduced motion and image fallback | [#14](https://github.com/itstemo/zentia_landing/pull/14) |
+| Section 3 amenities | Five full-width renders with direct navigation, reduced motion and image fallback | [#16](https://github.com/itstemo/zentia_landing/pull/16), [#14](https://github.com/itstemo/zentia_landing/pull/14) |
 | Section 4 apartment scroll + availability list | Render transition and room gallery, plan downloads disabled | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 5 prices + payment plan | Currency and price-change notice simplified | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Real renders in `src/assets/media` (hero, alberca, terraza social, cowork, acceso, aerial, façade, Chaká cutaway, both living rooms) | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
@@ -97,7 +97,7 @@ Run: `npm install && npm run dev` (port 3000). Check: `npm run check`. Build: `n
 
 Tools: **Nano Banana** (image prep: upscale, clean brochure pages, extra angles, in-between frames, 360° tests), **Runway API** (batch first/last-frame video across Veo, Kling, Seedance, Gen-4.5), **Higgsfield** (camera presets for hero shots; Property Studio floor plan → narrated tour, ~1,500–2,000 credits each).
 
-Rules: every clip starts and ends on a real render; 1080p+, 24–30 fps, no audio, steady camera; the "imágenes ilustrativas" disclaimer stays visible; floor plans and specs are never AI-made. Output to Drive `Generado/<shot>/<tool>-<model>-v1.mp4` with a scorecard (fidelity, motion, artifacts, scroll-friendliness, cost).
+Rules: every clip starts and ends on a real render; 1080p+, 24–30 fps, no audio, steady camera; the general illustration disclaimer stays in the footer; floor plans and specs are never AI-made. Output to Drive `Generado/<shot>/<tool>-<model>-v1.mp4` with a scorecard (fidelity, motion, artifacts, scroll-friendliness, cost).
 
 | Shot | Section | What | Source |
 | --- | --- | --- | --- |
@@ -136,6 +136,8 @@ Rules: every clip starts and ends on a real render; 1080p+, 24–30 fps, no audi
 - [ ] Legal review of price and payment wording (NOM-247-SE-2021).
 
 ## Log
+
+- **2026-12-14** · [#16](https://github.com/itstemo/zentia_landing/pull/16) · Removed repeated render labels and the amenities pause button. Kept the general disclaimer in the footer and retained room controls and reduced motion.
 
 - **2026-12-14** · [#14](https://github.com/itstemo/zentia_landing/pull/14) · Replaced the amenities split layout with a full-width sticky gallery, shorter scroll intervals and selectable progress segments. Verified all five views at 320, 390 and 1200 px.
 
