@@ -79,7 +79,7 @@ Run: `npm install && npm run dev` (port 3000). Check: `npm run check`. Build: `n
 | Section 2 map with animated routes | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 3 amenities scroll scaffold | Five illustrated stops | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 4 apartment scroll + availability list | Render transition and room gallery, plan downloads disabled | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
-| Section 5 prices + payment plan | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
+| Section 5 prices + payment plan | Currency and price-change notice simplified | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Real renders in `src/assets/media` (hero, alberca, terraza social, cowork, acceso, aerial, façade, Chaká cutaway, both living rooms) | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Parking render and amenities | Original parking render added. Rooftop and grills are included in Terraza social, gym in Servicios. | [#13](https://github.com/itstemo/zentia_landing/pull/13) |
 | AI shots round 1 (H1, A1–A8, F1–F5, P1) | To do | |
@@ -136,6 +136,8 @@ Rules: every clip starts and ends on a real render; 1080p+, 24–30 fps, no audi
 - [ ] Legal review of price and payment wording (NOM-247-SE-2021).
 
 ## Log
+
+- **2026-12-14** · [#13](https://github.com/itstemo/zentia_landing/pull/13) · Removed the internal price sheet label from the public pricing note.
 
 - **2026-12-14** · [#13](https://github.com/itstemo/zentia_landing/pull/13) · Replaced the parking placeholder with the brochure render, grouped amenities without separate images and sized headings to the text column.
 
