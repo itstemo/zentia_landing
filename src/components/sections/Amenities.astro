@@ -59,7 +59,7 @@ const steps: Step[] = [
   <div class="container-page">
     <SectionHeader title="Todo dentro del edificio" accent="para vivir sin salir de casa" />
   </div>
-  <SplitScroll client:visible steps={steps} />
+  <SplitScroll client:visible amenities steps={steps} />
   <div class="container-page flex flex-col items-start gap-4 pt-6 md:flex-row md:items-center md:justify-between">
     <p class="font-display text-3xl">¿Quieres conocer las amenidades en persona?</p>
     <WhatsAppButton message={WA_VISIT} source="amenidades">Agendar una visita</WhatsAppButton>
@@ -67,8 +67,18 @@ const steps: Step[] = [
 </section>
 
 <style>
-  /* Keep the covered bays in the crop alongside the central courtyard. */
-  #amenidades :global([data-step="estacionamiento"] img) {
-    object-position: left center;
+  #amenidades :global([data-step] :is(img,canvas)) {
+    object-fit: cover;
+    transform: scale(var(--push, 1));
+  }
+  #amenidades :global([data-step="alberca"] :is(img,canvas)) {
+    object-position: 90% center;
+    transform-origin: 80% 55%;
+  }
+  #amenidades :global([data-step="terraza"] :is(img,canvas)) {
+    object-position: 25% center;
+  }
+  #amenidades :global([data-step="estacionamiento"] :is(img,canvas)) {
+    object-position: 18% center;
   }
 </style>
