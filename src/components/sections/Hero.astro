@@ -22,14 +22,11 @@ const delay = (ms: number) => `animation-delay: ${ms}ms`;
 <ScrollScene id="top" length={225} class="pt-(--nav-h)">
   <div class="hero-settle absolute inset-0">
     <div class="absolute inset-0">
-      <MediaView media={media} sizes="(max-width: 900px) 180svh, 125vw" eager tag={false} />
+      <MediaView media={media} sizes="(max-width: 900px) 180svh, 125vw" eager />
       <video aria-hidden="true" muted playsinline preload="none" data-clip={exterior} class="absolute inset-0 size-full object-cover opacity-0"></video>
     </div>
   </div>
   <div class="absolute inset-0 bg-gradient-to-t hero-shade from-black/80 via-black/35 to-black/0"></div>
-  <span class="image-tag right-4">
-    Imagen ilustrativa · IA
-  </span>
   <div class="scene-lift absolute inset-x-0 bottom-0 pb-10 text-sand md:pb-16">
     <div class="container-page">
       <h1 class="hero-in title-caps text-6xl md:text-8xl" style={delay(160)}>

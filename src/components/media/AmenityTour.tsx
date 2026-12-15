@@ -13,9 +13,7 @@ export interface Amenity {
 export default function AmenityTour({ steps }: { steps: Amenity[] }) {
   const stage = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const reduced = useReducedMotion();
-  const animate = !reduced && !paused;
+  const animate = !useReducedMotion();
   const last = steps.length - 1;
 
   useEffect(() => {
@@ -95,21 +93,10 @@ export default function AmenityTour({ steps }: { steps: Amenity[] }) {
             aria-hidden={i !== active}
             className={`absolute inset-0 transition-opacity ease-out motion-reduce:transition-none ${active === i ? "duration-250" : "opacity-0 duration-200"}`}
           >
-            <MediaView media={step.media} sizes="(max-aspect-ratio: 16/9) 178svh, 108vw" tag={false} />
+            <MediaView media={step.media} sizes="(max-aspect-ratio: 16/9) 178svh, 108vw" />
           </div>
         ))}
         <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(16,10,6,.88),rgba(16,10,6,.52)_26%,transparent_63%)]" />
-        <span className="image-tag left-5 md:left-8">Imagen ilustrativa</span>
-        {!reduced && (
-          <button
-            type="button"
-            onClick={() => setPaused(!paused)}
-            className="pressable absolute right-5 top-4 grid size-11 place-items-center rounded-full border border-white/40 bg-black/40 text-sm backdrop-blur-sm hover:bg-black/60 md:right-8"
-            aria-label={paused ? "Reanudar animación de amenidades" : "Pausar animación de amenidades"}
-          >
-            <span aria-hidden>{paused ? "▶" : "Ⅱ"}</span>
-          </button>
-        )}
         <div className="container-page absolute inset-x-0 bottom-0 pb-4 md:pb-8">
           <div className="grid">
             {steps.map((step, i) => (
