@@ -8,23 +8,25 @@ Keep both views in a single architectural scene. Start above the open apartment.
 
 ## AI feasibility test
 
-Local inputs are in the ignored folder `assets/source/flight-tests/`. Each pair is a 1920 × 1080 export of the studio originals. These mappings follow the cutaways and kitchen shapes. Confirm them before publishing.
+Ceiba and exterior inputs are in `assets/source/flight-tests/`. Chaká uses `assets/source/chaka-entry/` with the original 2400 × 1350 cutaway and a 1920 × 1080 capture of the initial panorama without controls. These mappings follow the cutaways and kitchen shapes. Confirm them before publishing.
 
 | Model | First frame | Last frame | Check |
 | --- | --- | --- | --- |
 | Ceiba | ceiba-start.jpg | ceiba-end.jpg | One bedroom, front terrace, left-hand counter. ISO 1 / Sala Tipo 2. |
-| Chaká | chaka-start.jpg | chaka-end.jpg | Two bedrooms, front-right living area, kitchen at the back. ISO 2 / Sala Tipo 1. |
+| Chaká | chaka-start.jpg | chaka-end.jpg | Two bedrooms, right-hand living and dining area, looking toward kitchen at the end. |
 | Exterior | exterior-start.jpg | exterior-end.jpg | Drive aerial to street facade. Confirm roof design and surroundings. |
 
 All three local previews use [Gemini Omni 1.2 Flash](https://aistudio.google.com/docs/omni#first-and-last-frame-interpolation). The initial tests were five seconds at 720p and 24 fps. The HQ masters are ten seconds at 1080p and 24 fps. Each silent web copy retains all 240 frames at 48 fps over five seconds. Scroll speed and device decoding determine how many frames the visitor sees.
 
-Review the window crossing in Chaká, the ceiling reveal in Ceiba and the changing street details in the exterior. These are illustrative camera paths. Accurate unrestricted views still require studio panoramas or furnished source scenes.
+Review the living room descent in Chaká, the ceiling reveal in Ceiba and the changing street details in the exterior. These are illustrative camera paths. Accurate unrestricted views still require studio panoramas or furnished source scenes.
 
 To re-encode locally from existing masters, run from the project root.
 
 ```sh
 for id in exterior ceiba chaka; do
-  ffmpeg -y -r 48 -i "assets/source/flight-tests/$id-hq.mp4" -an \
+  dir=assets/source/flight-tests
+  if [ "$id" = chaka ]; then dir=assets/source/chaka-entry; fi
+  ffmpeg -y -r 48 -i "$dir/$id-hq.mp4" -an \
     -c:v libx264 -preset medium -crf 21 -g 12 -keyint_min 12 -sc_threshold 0 \
     -bf 2 -pix_fmt yuv420p -movflags +faststart "src/assets/flights/$id.mp4"
 done
@@ -38,7 +40,7 @@ done
 
 ### Chaká prompt
 
-> One continuous photorealistic architectural camera move. Begin at the supplied two-bedroom cutaway. Approach the living area at the front right of the cutaway, descend to eye level outside its glazing and continue through the existing opening, facing the dining space and rear kitchen. Match the supplied final frame exactly. Keep the two bedrooms and bathrooms fixed. Preserve the original grey floor, dark cabinetry, black metal framing, sofa, side walls, lighting and shadows. Move at constant speed with straight verticals and a level horizon. The architecture is static. No changes to the windows, doors, ceiling height or furniture. No cuts, fades, extra openings, people or text.
+> Single seamless architectural camera move. Frame one is an open-top scale model. IMMEDIATELY TRUCK THE CAMERA TO THE RIGHT. The target is the entrance on the far RIGHT side, the gray tile floor between the dining chairs and the sofa, at 65 percent across the image from LEFT and 62 percent down. Center the black dining table on the RIGHT, behind the wide rightmost front window and in front of the L shaped kitchen. The entire LEFT half of the apartment including the TV bedroom must leave frame to the LEFT. Descend vertically through the open roof into that right dining and kitchen space. Keep the wooden L-shaped kitchen and black dining table in sight as you tilt up to eye level from beside the sofa, facing the kitchen exactly like the supplied last image. Continuous natural parallax, no cuts or fades. Keep solid walls and windows fixed. No balcony or terrace. Stay inside on the right, never move toward the left bedrooms. No people or text.
 
 ### Exterior prompt
 

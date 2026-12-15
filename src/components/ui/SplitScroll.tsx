@@ -32,26 +32,27 @@ export default function SplitScroll({ steps }: { steps: Step[] }) {
 
   return (
     <div className="container-page grid grid-cols-1 gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <ol ref={list}>
+      <ol ref={list} className="@container min-w-0">
         {steps.map((s) => (
           <li key={s.key} className="flex flex-col justify-center py-8 md:min-h-[85vh] md:py-10">
-            <div className="mb-6 aspect-[4/3] overflow-hidden rounded-2xl md:hidden">
+            <div data-step={s.key} className="mb-6 aspect-[4/3] overflow-hidden rounded-2xl md:hidden">
               <VisualSlot visual={s.visual} source={s.source} media={s.media} />
             </div>
             <div className="reveal">
-              {s.title && <h3 className="title-caps text-3xl md:text-5xl">{s.title}</h3>}
+              {s.title && <h3 className="title-caps text-[min(3rem,9cqw)]">{s.title}</h3>}
               {s.text && <p className="mt-4 max-w-sm text-lg leading-relaxed text-ink-soft">{s.text}</p>}
               {s.children}
             </div>
           </li>
         ))}
       </ol>
-      <div className="hidden md:block">
+      <div className="@container hidden md:block">
         <div className="sticky top-16 flex h-[calc(100svh-4rem)] items-center py-8">
-          <div className="relative h-full max-h-[760px] w-full overflow-hidden rounded-2xl bg-espresso">
+          <div className="relative h-full max-h-[min(760px,110cqw)] w-full overflow-hidden rounded-2xl bg-espresso">
             {steps.map((s, i) => (
               <div
                 key={s.key}
+                data-step={s.key}
                 aria-hidden={i !== active}
                 className={`absolute inset-0 transition-[opacity,scale] duration-500 ease-out ${i === active ? "" : "scale-[1.04] opacity-0 motion-reduce:scale-100"}`}
               >

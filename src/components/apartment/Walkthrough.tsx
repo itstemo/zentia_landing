@@ -14,7 +14,7 @@ type Stop = {
   src: string;
   x: number;
   y: number;
-  links: [number, number][];
+  links: [number, number, number?][];
 };
 function route(images: TourImages, model: ModelId): Stop[] {
   const m = images.models[model],
@@ -27,13 +27,20 @@ function route(images: TourImages, model: ModelId): Stop[] {
       ...m.panos.living,
       x: one ? 60 : 68,
       y: one ? 70 : 76,
-      links: [
-        [1, 0],
-        [2, one ? 39 : -32],
-      ],
+      links: one
+        ? [
+            [1, 0],
+            [2, 39],
+          ]
+        : [
+            [1, 0],
+            [2, -25, -0.1],
+            [4, -40, 0.12],
+          ],
     },
     {
       name: "Cocina",
+      interior: one ? undefined : "chakaKitchen",
       photo: m.kitchen,
       ...m.panos.kitchen,
       x: one ? 31 : 71,
@@ -43,7 +50,10 @@ function route(images: TourImages, model: ModelId): Stop[] {
             [0, -119],
             [2, 165],
           ]
-        : [],
+        : [
+            [0, -120],
+            [2, 133],
+          ],
     },
     {
       name: one ? "Recámara" : "Recámara 1",
@@ -69,12 +79,12 @@ function route(images: TourImages, model: ModelId): Stop[] {
         name: "Recámara 2",
         photo: images.bedroom,
         interior: "bed",
-        ...m.panos.bed,
+        ...images.models.chaka.panos.bed2,
         x: 26,
         y: 77,
         links: [[5, 20]],
       },
-      { name: "Baño 2", photo: images.bath2, ...m.panos.bath, x: 51, y: 78, links: [[4, -75]] },
+      { name: "Baño 2", photo: images.bath2, ...images.models.chaka.panos.bath2, x: 51, y: 78, links: [[4, 180]] },
     );
   return stops;
 }
@@ -84,23 +94,23 @@ const circle =
   "grid size-11 shrink-0 place-items-center rounded-full border border-white/45 bg-black/30 text-2xl text-white hover:bg-white/20";
 
 function Panorama({
+  preview,
   framing,
   shown,
   setShown,
   stops,
   index,
-  limited,
   go,
   fallback,
   paused,
   toggle,
 }: {
+  preview?: React.RefObject<HTMLCanvasElement | null> | null;
   framing: React.RefObject<Framing>;
   shown: number | undefined;
   setShown: (index: number) => void;
   stops: Stop[];
   index: number;
-  limited: boolean;
   go: (i: number) => void;
   fallback: () => void;
   paused: boolean;
@@ -132,12 +142,26 @@ function Panorama({
   useEffect(() => viewer?.pause(paused), [viewer, paused]);
   useEffect(() => {
     if (!viewer) return;
-    return viewer.show({ src: stop.src, high: stop.high, interior: stop.interior, limited }, () => setShown(index));
-  }, [viewer, index, limited, stop.src, stop.high, stop.interior, setShown]);
+    return viewer.show({ src: stop.src, high: stop.high, interior: stop.interior }, () => setShown(index));
+  }, [viewer, index, stop.src, stop.high, stop.interior, setShown]);
   const ready = shown === index;
   return (
     <div aria-busy={!ready} className="absolute inset-0">
       <img src={poster} alt="" className="absolute inset-0 size-full object-cover" />
+      {preview && (shown === undefined || shown === 0) && (
+        <canvas
+          className="absolute inset-0 size-full"
+          aria-hidden="true"
+          ref={(node) => {
+            const source = preview.current;
+            if (node && source?.style.visibility === "visible") {
+              node.width = source.width;
+              node.height = source.height;
+              node.getContext("2d")?.drawImage(source, 0, 0);
+            }
+          }}
+        />
+      )}
       <canvas
         ref={ref}
         tabIndex={0}
@@ -146,13 +170,14 @@ function Panorama({
         style={{ opacity: shown === undefined ? 0 : 1 }}
       />
       <canvas ref={cover} aria-hidden="true" className="pointer-events-none absolute inset-0 size-full opacity-0" />
-      {stop.links.map(([id, bearing]) => (
+      {stop.links.map(([id, bearing, elevation]) => (
         <button
           key={index + "-" + id}
           disabled={!ready}
           style={{ opacity: ready ? 1 : 0 }}
           aria-label={"Ir a " + stops[id].name}
           data-bearing={bearing}
+          data-elevation={elevation}
           hidden
           onClick={() => go(id)}
           className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/70 bg-black/50 px-3 py-2 text-sm whitespace-nowrap text-white shadow-md backdrop-blur-sm hover:bg-espresso motion-safe:transition-opacity motion-safe:duration-300 motion-safe:delay-300"
@@ -162,7 +187,7 @@ function Panorama({
         </button>
       ))}
       {shown !== undefined && (
-        <div className="absolute right-4 top-1/2 flex -translate-y-1/2 flex-col gap-2">
+        <div className="absolute right-4 top-1/3 flex -translate-y-1/2 flex-col gap-2 md:top-1/2">
           {stops[shown].interior && !reduced && (
             <button
               className={circle}
@@ -189,11 +214,13 @@ function Panorama({
 export default function Walkthrough({
   images,
   model,
+  preview,
   start,
   onExit,
 }: {
   images: TourImages;
   model: ModelId;
+  preview?: React.RefObject<HTMLCanvasElement | null> | null;
   start: "plan" | "room";
   onExit: () => void;
 }) {
@@ -209,7 +236,6 @@ export default function Walkthrough({
     stop = stops[index],
     m = images.models[model];
   const caption = failed ? index : (shown ?? index);
-  const limited = model === "chaka" && index === 1;
   const go = (i: number) => {
     setIndex((i + stops.length) % stops.length);
     setPlan(false);
@@ -271,12 +297,12 @@ export default function Walkthrough({
         </div>
       ) : (
         <Panorama
+          preview={index === 0 ? preview : null}
           framing={framing}
           shown={shown}
           setShown={setShown}
           stops={stops}
           index={index}
-          limited={limited}
           go={go}
           fallback={showFallback}
           paused={paused}
@@ -286,20 +312,13 @@ export default function Walkthrough({
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 bg-gradient-to-b from-black/80 to-transparent p-5 pb-12 md:p-9 md:pb-16">
         <div aria-live="polite">
           <p className="text-xs uppercase tracking-[.18em]">
-            {MODELS[model].name} ·{" "}
-            {plan
-              ? "Distribución"
-              : failed
-                ? "Vista fija"
-                : model === "chaka" && caption === 1
-                  ? "Vista parcial · IA"
-                  : "360° · IA"}
+            {MODELS[model].name} · {plan ? "Distribución" : failed ? "Vista fija" : "360° · IA"}
           </p>
           <h3 className="font-display mt-1 text-4xl md:text-6xl">{plan ? "Elige un espacio" : stops[caption].name}</h3>
           <p className="mt-1 text-xs">
             {plan
               ? "Planta ilustrativa"
-              : (caption >= 2 ? "Referencia compartida" : "Imagen ilustrativa") +
+              : (caption >= 2 && caption <= 4 ? "Referencia compartida" : "Imagen ilustrativa") +
                 (failed ? "" : " · Arrastra para girar")}
           </p>
         </div>

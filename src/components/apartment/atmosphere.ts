@@ -20,7 +20,7 @@ import {
   Vector3,
 } from "three";
 
-export type Interior = "ceiba" | "chaka" | "bed";
+export type Interior = "ceiba" | "chaka" | "chakaKitchen" | "bed";
 // Measured in the original 1774×887 camera coordinates, independent of the
 // texture resolution. Swap this registration when replacing a panorama.
 const rooms = {
@@ -42,6 +42,16 @@ const rooms = {
     side: [644, 1100],
     plant: [1549, 344, 70],
   },
+  // The same lounge seen from behind the dining table.
+  chakaKitchen: {
+    x: 280,
+    y: 344,
+    radius: 0.71,
+    rpm: 35,
+    bounds: [218, 359, 312, 365],
+    side: [213, 362],
+    plant: [217, 483, 22],
+  },
   bed: {
     x: 892,
     y: 223,
@@ -60,6 +70,7 @@ function ray(x: number, y: number) {
 }
 
 export function atmosphere(scene: Scene, map: MeshBasicMaterial, id: Interior) {
+  const kitchen = id === "chakaKitchen";
   const { x, y, radius, rpm, bounds, side, plant } = rooms[id];
   const group = new Group(),
     rotor = new Group();
@@ -132,14 +143,20 @@ export function atmosphere(scene: Scene, map: MeshBasicMaterial, id: Interior) {
   }
   leaf.setAttribute("color", new Float32BufferAttribute(colors, 3));
   leaf.computeVertexNormals();
-  for (let i = 0; i < 8; i++) {
-    const mesh = new Mesh(leaf, leafMaterial);
-    const offset = id === "bed" ? Math.floor(i / 2) * 9 : 0;
-    mesh.position.copy(ray(px - offset, py - 1.6 * offset).multiplyScalar(3));
-    mesh.lookAt(0, 0, 0);
-    mesh.rotateZ(id === "bed" ? (i % 2 === 0 ? 1.61 : -0.79) + i * 0.041 : 2.85 - i * 0.34);
-    mesh.scale.setScalar(length * rad * 3 * (0.64 + 0.28 * Math.sin(i * 4)));
-    leaves.add(mesh);
+  // Fronds have separate pivots so the tips can move while the pot stays still.
+  const stems = [[px, py, length, 0]];
+  if (id === "bed") stems.push([1538, 397, 48, -0.98], [1456, 440, 43, 0.46]);
+  if (id === "chaka") stems.push([1554, 469, 52, 0.18], [1544, 554, 37, 0.3]);
+  for (const [sx, sy, size, angle] of stems) {
+    for (let i = 0; i < 8; i++) {
+      const mesh = new Mesh(leaf, leafMaterial);
+      const offset = id === "bed" ? Math.floor(i / 2) * 9 : 0;
+      mesh.position.copy(ray(sx - offset, sy - 1.6 * offset).multiplyScalar(3));
+      mesh.lookAt(0, 0, 0);
+      mesh.rotateZ(angle + (id === "bed" ? (i % 2 === 0 ? 1.61 : -0.79) + i * 0.041 : 2.85 - i * 0.34));
+      mesh.scale.setScalar(size * rad * 3 * (0.64 + 0.28 * Math.sin(i * 4)));
+      leaves.add(mesh);
+    }
   }
   const rest = leaves.children.map((o) => o.quaternion.clone());
   const time = { value: 0 };
@@ -163,7 +180,7 @@ export function atmosphere(scene: Scene, map: MeshBasicMaterial, id: Interior) {
       vec3 ceiling=mix(a,b,(p.x-sides.x)/(sides.y-sides.x));
       vec2 margin=min(p-vec2(box.x,box.z),vec2(box.y,box.w)-p);
       float edge=min(margin.x,margin.y);
-      float feather=smoothstep(0.,${id === "ceiba" ? "12." : "38."},edge);
+      float feather=smoothstep(0.,${id === "ceiba" || kitchen ? "12." : "38."},edge);
       // Cover dark blade pixels right to their tips, feather the larger
       // illumination correction across the surrounding ceiling.
       float ratio=diffuseColor.g/max(ceiling.g,.001);
@@ -180,7 +197,7 @@ export function atmosphere(scene: Scene, map: MeshBasicMaterial, id: Interior) {
       `
           : ""
       }
-      float shadow=exp(-length((p-vec2(${x},${y}))/vec2(${id === "ceiba" ? "52.,18." : "120.,80."})));
+      float shadow=exp(-length((p-vec2(${x},${y}))/vec2(${id === "ceiba" || kitchen ? "52.,18." : "120.,80."})));
       diffuseColor.rgb=mix(diffuseColor.rgb,ceiling*(1.-.24*shadow),mask);
     }
     ${
@@ -188,8 +205,8 @@ export function atmosphere(scene: Scene, map: MeshBasicMaterial, id: Interior) {
         ? ""
         : `
     // Follow the curved bottom edge of the wall unit in spherical space.
-    float u=${id === "bed" ? "(p.x-469.)/141." : "(p.x-1228.)/178."};
-    float v=p.y-(${id === "bed" ? "189.+48.*u+19.*u*u" : "272.-60.*u+23.*u*u"});
+    float u=${kitchen ? "(p.x-130.)/34." : id === "bed" ? "(p.x-469.)/141." : "(p.x-1228.)/178."};
+    float v=(p.y-(${kitchen ? "364.+15.*u" : id === "bed" ? "189.+48.*u+19.*u*u" : "272.-60.*u+23.*u*u"})) * ${kitchen ? "3.8" : "1."};
     if(u>0. && u<1. && v>0. && v<15.){
       float gap=6.+3.2*sin(seconds*.68);
       float w=smoothstep(0.,.015,min(u,1.-u));
@@ -197,7 +214,7 @@ export function atmosphere(scene: Scene, map: MeshBasicMaterial, id: Interior) {
       diffuseColor.rgb*=1.-.82*w*slot;
       diffuseColor.rgb+=.055*w*exp(-pow(abs(v-gap-1.),2.));
     }
-    float d=distance(p,vec2(${id === "bed" ? "475.,181." : "1396.,226."}));
+    float d=distance(p,vec2(${kitchen ? "132.,360." : id === "bed" ? "475.,181." : "1396.,226."}));
     diffuseColor.rgb+=vec3(.18,.65,.38)*exp(-d*d*.64);
     `
     }
@@ -225,9 +242,10 @@ export function atmosphere(scene: Scene, map: MeshBasicMaterial, id: Interior) {
   }
   const bounds3D = [
     new Sphere(group.position, radius + 0.025),
-    new Sphere(ray(px, py).multiplyScalar(3), length * rad * 3 + 0.15),
+    ...stems.map(([sx, sy, size]) => new Sphere(ray(sx, sy).multiplyScalar(3), size * rad * 3 + 0.15)),
   ];
-  if (id !== "ceiba") bounds3D.push(new Sphere(id === "bed" ? ray(540, 222) : ray(1317, 252), 0.36));
+  if (id !== "ceiba")
+    bounds3D.push(new Sphere(kitchen ? ray(147, 369) : id === "bed" ? ray(540, 222) : ray(1317, 252), 0.36));
   const frustum = new Frustum(),
     view = new Matrix4();
   function visible(camera: PerspectiveCamera) {

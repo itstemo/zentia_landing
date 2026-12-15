@@ -1,5 +1,4 @@
 import { atmosphere, type Interior } from "./atmosphere";
-import { enhance } from "./enhance";
 import {
   Mesh,
   MeshBasicMaterial,
@@ -16,13 +15,20 @@ import {
 const WIDEST = 0.82;
 
 export type Framing = { zoom?: number; pitch?: number };
-type Room = { src: string; high?: string; interior?: Interior; limited: boolean };
+type Room = { src: string; high?: string; interior?: Interior };
 
 // Keep the camera and WebGL context alive between rooms. Only the current
 // panorama occupies GPU memory while the destination image is downloading.
-export function mount(canvas: HTMLCanvasElement, cover: HTMLCanvasElement, framing: Framing, fail: () => void) {
+export function mount(
+  canvas: HTMLCanvasElement,
+  cover: HTMLCanvasElement,
+  framing: Framing,
+  fail: () => void,
+  preview = false,
+) {
   const renderer = new WebGLRenderer({
     canvas,
+    preserveDrawingBuffer: preview,
     antialias: devicePixelRatio < 2,
     powerPreference: "low-power",
   });
@@ -32,11 +38,9 @@ export function mount(canvas: HTMLCanvasElement, cover: HTMLCanvasElement, frami
   sphere.scale(1, 1, -1);
   let material: MeshBasicMaterial | undefined;
   let effects: ReturnType<typeof atmosphere> | undefined;
-  let enhanced: ReturnType<typeof enhance>;
   let texture: Texture | undefined;
   let live = true,
     loaded = false,
-    limited = false,
     yaw = 0,
     pitch = framing.pitch ?? 0,
     zoom = framing.zoom ?? WIDEST;
@@ -68,7 +72,6 @@ export function mount(canvas: HTMLCanvasElement, cover: HTMLCanvasElement, frami
     effects?.dispose();
     scene.clear();
     material?.dispose();
-    enhanced?.dispose();
     texture?.dispose();
   }
 
@@ -96,12 +99,10 @@ export function mount(canvas: HTMLCanvasElement, cover: HTMLCanvasElement, frami
         releaseRoom();
         texture = next;
         texture.colorSpace = SRGBColorSpace;
-        enhanced = enhance(renderer, texture);
-        material = new MeshBasicMaterial({ map: enhanced?.texture ?? texture });
+        material = new MeshBasicMaterial({ map: texture });
         scene.add(new Mesh(sphere, material));
         effects = interior ? atmosphere(scene, material, interior) : undefined;
         effects?.advance(elapsed);
-        limited = room.limited;
         // Each panorama's zero heading points at its own main feature.
         yaw = 0;
         pins = Array.from(canvas.parentElement!.querySelectorAll<HTMLElement>("[data-bearing]"));
@@ -159,11 +160,6 @@ export function mount(canvas: HTMLCanvasElement, cover: HTMLCanvasElement, frami
     camera.fov = vfov;
     camera.updateProjectionMatrix();
     pitch = Math.max(-0.66, Math.min(0.66, pitch));
-    // Exclude the invented reverse view of Chaká's kitchen.
-    if (limited) {
-      yaw = Math.max(-0.38, Math.min(0.75, yaw));
-      pitch = Math.max(-0.3, Math.min(0.3, pitch));
-    }
     framing.zoom = zoom;
     framing.pitch = pitch;
     camera.lookAt(Math.cos(yaw), Math.tan(pitch), Math.sin(yaw));
@@ -173,11 +169,15 @@ export function mount(canvas: HTMLCanvasElement, cover: HTMLCanvasElement, frami
       sync();
     }
     for (const pin of pins) {
-      const a = (Number(pin.dataset.bearing) * Math.PI) / 180;
-      point.set(Math.cos(a), -0.19, Math.sin(a)).project(camera);
-      pin.hidden = point.z > 1 || point.z < 0 || Math.abs(point.x) > 0.8 || Math.abs(point.y) > 0.61;
-      pin.style.left = (point.x + 1) * 50 + "%";
-      pin.style.top = (1 - point.y) * 50 + "%";
+      const bearing = Number(pin.dataset.bearing);
+      const a = (bearing * Math.PI) / 180;
+      point.set(Math.cos(a), Number(pin.dataset.elevation ?? -0.19), Math.sin(a)).project(camera);
+      // Both bedroom doors share a hallway. Keep the labels in reach on narrow screens.
+      const compact = pin.dataset.elevation !== undefined && canvas.clientWidth < 850;
+      pin.hidden = point.z > 1 || point.z < 0 || Math.abs(point.x) > (compact ? 2.6 : 0.8) || Math.abs(point.y) > 0.61;
+      const left = (point.x + 1) * 50;
+      pin.style.left = compact ? "clamp(74px, " + left + "%, calc(100% - 74px))" : left + "%";
+      pin.style.top = compact ? (bearing < -30 ? "36%" : "46%") : (1 - point.y) * 50 + "%";
     }
   }
   function resize() {

@@ -13,22 +13,27 @@ import chakaPlan from "@/assets/media/chaka-plan.jpg";
 import bath2 from "@/assets/media/bath-2.jpg";
 import bath from "@/assets/media/bath.jpg";
 
-import { getImage } from "astro:assets";
 import ceibaPano from "@/assets/media/ceiba-4096.webp?url";
 import ceibaHD from "@/assets/media/ceiba-8192.webp?url";
-import chakaPano from "@/assets/media/chaka-pano.png";
 import ceibaKitchen from "@/assets/media/ceiba-cocina-4096.webp?url";
 import ceibaKitchenHD from "@/assets/media/ceiba-cocina-8192.webp?url";
 import ceibaBed from "@/assets/media/ceiba-cuarto-4096.webp?url";
 import ceibaBedHD from "@/assets/media/ceiba-cuarto-8192.webp?url";
 import ceibaBath from "@/assets/media/ceiba-bano-4096.webp?url";
 import ceibaBathHD from "@/assets/media/ceiba-bano-8192.webp?url";
-import chakaKitchen from "@/assets/media/chaka-kitchen-pano.png";
-import bedPano from "@/assets/media/bed-pano.png";
-import bathPano from "@/assets/media/bath-pano.png";
+import chakaPano from "@/assets/media/chaka-4096.webp?url";
+import chakaHD from "@/assets/media/chaka-8192.webp?url";
+import chakaKitchen from "@/assets/media/chaka-cocina-4096.webp?url";
+import chakaKitchenHD from "@/assets/media/chaka-cocina-8192.webp?url";
+import chakaBed2 from "@/assets/media/chaka-cuarto-2-4096.webp?url";
+import chakaBed2HD from "@/assets/media/chaka-cuarto-2-8192.webp?url";
+import chakaBath2 from "@/assets/media/chaka-bano-2-4096.webp?url";
+import chakaBath2HD from "@/assets/media/chaka-bano-2-8192.webp?url";
 
 const tourImage = (src: ImageMetadata) => responsive(src, 93);
-const pano = async (src: ImageMetadata) => (await getImage({ src, format: "webp", quality: 100 })).src;
+// Both folders supplied the same reference images for the main suite.
+const bed = { src: ceibaBed, high: ceibaBedHD };
+const bathView = { src: ceibaBath, high: ceibaBathHD };
 
 // Provisional. The furnished one-bedroom plan is labeled Tipo 2. Its side
 // counter and window match Sala 2. The studio supplied shared bath and bedroom shots.
@@ -41,8 +46,8 @@ const images: TourImages = {
       panos: {
         living: { src: ceibaPano, high: ceibaHD },
         kitchen: { src: ceibaKitchen, high: ceibaKitchenHD },
-        bed: { src: ceibaBed, high: ceibaBedHD },
-        bath: { src: ceibaBath, high: ceibaBathHD },
+        bed,
+        bath: bathView,
       },
       plan: await tourImage(ceibaPlan),
       iso: await tourImage(ceibaIso),
@@ -51,10 +56,12 @@ const images: TourImages = {
     },
     chaka: {
       panos: {
-        living: { src: await pano(chakaPano) },
-        kitchen: { src: await pano(chakaKitchen) },
-        bed: { src: await pano(bedPano) },
-        bath: { src: await pano(bathPano) },
+        living: { src: chakaPano, high: chakaHD },
+        kitchen: { src: chakaKitchen, high: chakaKitchenHD },
+        bed,
+        bath: bathView,
+        bed2: { src: chakaBed2, high: chakaBed2HD },
+        bath2: { src: chakaBath2, high: chakaBath2HD },
       },
       plan: await tourImage(chakaPlan),
       iso: await tourImage(chakaIso),
