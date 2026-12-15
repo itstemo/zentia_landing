@@ -65,7 +65,9 @@ const delay = (ms: number) => `animation-delay: ${ms}ms`;
     const rect = hero.getBoundingClientRect();
     const travel = rect.height - video.clientHeight - parseFloat(getComputedStyle(hero).paddingTop);
     const p = Math.max(0, Math.min(1, -rect.top / Math.max(1, travel)));
-    player?.set(p);
+    // Decelerate over the final fifth of the descent and land on the clean street frame.
+    const settle = Math.max(0, p - 0.8);
+    player?.set((p - 2.5 * settle * settle) / 0.9);
     // Retain the high-resolution poster while the camera is stationary.
     video.style.opacity = video.dataset.ready === "yes" ? String(Math.min(1, p * 35)) : "0";
   }

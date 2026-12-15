@@ -16,7 +16,7 @@ Ceiba and exterior inputs are in `assets/source/flight-tests/`. Chaká uses `ass
 | Chaká | chaka-start.jpg | chaka-end.jpg | Two bedrooms, right-hand living and dining area, looking toward kitchen at the end. |
 | Exterior | exterior-start.jpg | exterior-end.jpg | Drive aerial to street facade. Confirm roof design and surroundings. |
 
-All three local previews use [Gemini Omni 1.2 Flash](https://aistudio.google.com/docs/omni#first-and-last-frame-interpolation). The initial tests were five seconds at 720p and 24 fps. The HQ masters are ten seconds at 1080p and 24 fps. Each silent web copy retains all 240 frames at 48 fps over five seconds. Scroll speed and device decoding determine how many frames the visitor sees.
+All three local previews use [Gemini Omni 1.2 Flash](https://aistudio.google.com/docs/omni#first-and-last-frame-interpolation). The initial tests were five seconds at 720p and 24 fps. The HQ masters are ten seconds at 1080p and 24 fps. Both apartments retain 240 frames at 48 fps. The exterior uses frames 0–187 at 48 fps. Stop before the white car enters at frame 191 and disappears near the end of the master. Scroll speed and device decoding determine how many frames the visitor sees.
 
 Review the living room descent in Chaká, the ceiling reveal in Ceiba and the changing street details in the exterior. These are illustrative camera paths. Accurate unrestricted views still require studio panoramas or furnished source scenes.
 
@@ -26,7 +26,9 @@ To re-encode locally from existing masters, run from the project root.
 for id in exterior ceiba chaka; do
   dir=assets/source/flight-tests
   if [ "$id" = chaka ]; then dir=assets/source/chaka-entry; fi
-  ffmpeg -y -r 48 -i "$dir/$id-hq.mp4" -an \
+  frames=240
+  if [ "$id" = exterior ]; then frames=188; fi
+  ffmpeg -y -r 48 -i "$dir/$id-hq.mp4" -frames:v "$frames" -an \
     -c:v libx264 -preset medium -crf 21 -g 12 -keyint_min 12 -sc_threshold 0 \
     -bf 2 -pix_fmt yuv420p -movflags +faststart "src/assets/flights/$id.mp4"
 done
