@@ -44,7 +44,7 @@ Tokens live in `@theme` in `src/app/globals.css`; the few colors JS needs (deck.
 | --- | --- | --- | --- | --- |
 | 1 | Hero / overview | Text left: pitch, 4 key facts, amenities, WhatsApp + "Ver precios" | Scroll from the aerial to the street facade | Drone approach with the building tracked in |
 | 2 | Ubicación | MapLibre + deck.gl map, 12 places, category filters, list, hover/tap draws the drive route and shows km + minutes | (the map is the visual) | Mapbox satellite if needed |
-| 3 | Amenidades | 8 stops as scroll steps (text left) | A1–A8, sticky panel on the right crossfades per step | 360° tour from the building model |
+| 3 | Amenidades | 5 illustrated stops (text left) | A1–A8, sticky panel on the right crossfades per step | 360° tour from the building model |
 | 4 | Departamentos | Ceiba/Chaká switch, cutaway to living room with specs; availability list with WhatsApp per unit | Scroll video, interactive floor plans and linked AI panoramas | Real fly-through, 360° rooms |
 | 5 | Precios | 36-unit table, filters, expanding payment plan per unit, WhatsApp per unit | none | data from a Google Sheet |
 
@@ -77,11 +77,11 @@ Run: `npm install && npm run dev` (port 3000). Check: `npm run check`. Build: `n
 | Brochure palette and font stand-ins | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 1 hero (text + visual slot) | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 2 map with animated routes | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
-| Section 3 amenities scroll scaffold | Done (placeholders) | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
+| Section 3 amenities scroll scaffold | Five illustrated stops | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 4 apartment scroll + availability list | Render transition and room gallery, plan downloads disabled | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 5 prices + payment plan | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Real renders in `src/assets/media` (hero, alberca, terraza social, cowork, acceso, aerial, façade, Chaká cutaway, both living rooms) | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
-| Renders still missing: rooftop, asadores, gimnasio, estacionamiento (12 MB) | To do: download by hand or use brochure pages | |
+| Parking render and amenities | Original parking render added. Rooftop and grills are included in Terraza social, gym in Servicios. | [#13](https://github.com/itstemo/zentia_landing/pull/13) |
 | AI shots round 1 (H1, A1–A8, F1–F5, P1) | To do | |
 | Scroll-scrubbed image sequence player in `SplitScroll` | To do | |
 | Prices from Google Sheet via API route | To do | |
@@ -136,6 +136,8 @@ Rules: every clip starts and ends on a real render; 1080p+, 24–30 fps, no audi
 - [ ] Legal review of price and payment wording (NOM-247-SE-2021).
 
 ## Log
+
+- **2026-12-14** · [#13](https://github.com/itstemo/zentia_landing/pull/13) · Replaced the parking placeholder with the brochure render, grouped amenities without separate images and sized headings to the text column.
 
 - **2026-12-14** · [#13](https://github.com/itstemo/zentia_landing/pull/13) · Upgraded all six Chaká stops to 8K with 4K fallbacks. Verified both texture sizes and room links. Rebuilt the reverse kitchen view from the plan and render references. Both scroll scenes now end on the opening panorama. Regenerated Chaká’s flight from the studio cutaway to the living-room camera, without a terrace.
 
