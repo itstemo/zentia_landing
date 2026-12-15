@@ -3,7 +3,7 @@ import { readFile, writeFile, access } from "node:fs/promises";
 const id = process.argv[2];
 const names = { ceiba: "Ceiba", chaka: "Chaká", exterior: "Exterior" };
 if (!Object.hasOwn(names, id)) throw Error("Expected ceiba, chaka or exterior");
-const dir = "assets/source/flight-tests";
+const dir = id === "chaka" ? "assets/source/chaka-fix" : "assets/source/flight-tests";
 const high = process.argv.includes("--hq");
 const output = dir + "/" + id + (high ? "-hq.mp4" : "-trial.mp4");
 const key = process.env.GEMINI_API_KEY;
@@ -20,7 +20,7 @@ const direction = {
   ceiba:
     "Keep the dining table oval and dark. Descend outside the terrace and enter through its center sliding door only once. The overhead ceiling and fan enter from above the frame as the camera lowers past the lintel. Keep the fan stationary.",
   chaka:
-    "Aim at the black framed window on the front right. The camera moves through the clear glass between the existing mullions, which stay fixed, and smoothly approaches the sofa. Keep the kitchen at the back and both bedrooms on the left.",
+    "Stay above and then inside the near-left TV lounge. Do not enter the room beyond the TV wall.",
   exterior:
     "Use a slow continuous crane down and arc to camera right around the corner, with no new floors. Keep the angle on the two visible sides of the building. Maintain the rooftop garden, stone street wall and right-hand road throughout. Avoid any abrupt camera acceleration or focus changes.",
 };

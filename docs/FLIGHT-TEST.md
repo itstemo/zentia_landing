@@ -8,23 +8,25 @@ Keep both views in a single architectural scene. Start above the open apartment.
 
 ## AI feasibility test
 
-Local inputs are in the ignored folder `assets/source/flight-tests/`. Each pair is a 1920 × 1080 export of the studio originals. These mappings follow the cutaways and kitchen shapes. Confirm them before publishing.
+Ceiba and exterior inputs are in `assets/source/flight-tests/`. Chaká uses `assets/source/chaka-fix/` with the original 2400 × 1350 cutaway and a 1920 × 1080 capture of the initial panorama without controls. These mappings follow the cutaways and kitchen shapes. Confirm them before publishing.
 
 | Model | First frame | Last frame | Check |
 | --- | --- | --- | --- |
 | Ceiba | ceiba-start.jpg | ceiba-end.jpg | One bedroom, front terrace, left-hand counter. ISO 1 / Sala Tipo 2. |
-| Chaká | chaka-start.jpg | chaka-end.jpg | Two bedrooms, front-right living area, kitchen at the back. ISO 2 / Sala Tipo 1. |
+| Chaká | chaka-start.jpg | chaka-end.jpg | Two bedrooms, near-left TV lounge, looking toward kitchen at the end. |
 | Exterior | exterior-start.jpg | exterior-end.jpg | Drive aerial to street facade. Confirm roof design and surroundings. |
 
 All three local previews use [Gemini Omni 1.2 Flash](https://aistudio.google.com/docs/omni#first-and-last-frame-interpolation). The initial tests were five seconds at 720p and 24 fps. The HQ masters are ten seconds at 1080p and 24 fps. Each silent web copy retains all 240 frames at 48 fps over five seconds. Scroll speed and device decoding determine how many frames the visitor sees.
 
-Review the window crossing in Chaká, the ceiling reveal in Ceiba and the changing street details in the exterior. These are illustrative camera paths. Accurate unrestricted views still require studio panoramas or furnished source scenes.
+Review the living room descent in Chaká, the ceiling reveal in Ceiba and the changing street details in the exterior. These are illustrative camera paths. Accurate unrestricted views still require studio panoramas or furnished source scenes.
 
 To re-encode locally from existing masters, run from the project root.
 
 ```sh
 for id in exterior ceiba chaka; do
-  ffmpeg -y -r 48 -i "assets/source/flight-tests/$id-hq.mp4" -an \
+  dir=assets/source/flight-tests
+  if [ "$id" = chaka ]; then dir=assets/source/chaka-fix; fi
+  ffmpeg -y -r 48 -i "$dir/$id-hq.mp4" -an \
     -c:v libx264 -preset medium -crf 21 -g 12 -keyint_min 12 -sc_threshold 0 \
     -bf 2 -pix_fmt yuv420p -movflags +faststart "src/assets/flights/$id.mp4"
 done
@@ -38,7 +40,7 @@ done
 
 ### Chaká prompt
 
-> One continuous photorealistic architectural camera move. Begin at the supplied two-bedroom cutaway. Approach the living area at the front right of the cutaway, descend to eye level outside its glazing and continue through the existing opening, facing the dining space and rear kitchen. Match the supplied final frame exactly. Keep the two bedrooms and bathrooms fixed. Preserve the original grey floor, dark cabinetry, black metal framing, sofa, side walls, lighting and shadows. Move at constant speed with straight verticals and a level horizon. The architecture is static. No changes to the windows, doors, ceiling height or furniture. No cuts, fades, extra openings, people or text.
+> One continuous photoreal architectural camera descent from the exact open roof cutaway into the LIVING ROOM, the NEAR LEFT room with black television on wood console and green plant centered at x=34%, y=45%. Track directly toward the television and plant, gradually lower OVER THE OPEN TOP inside this exact room between television and front wall, never through facade. Tilt up smoothly to eye level while turning to face right along the room toward the kitchen. Finish exactly in frame two with the cream sofa left, coffee table below, TV right, kitchen ahead. Keep furniture fixed. Stay within this one living room. No terrace, balcony, outdoor space, window approach, sleeping area, bed, scene change, dissolve, new rooms, extra openings, people, titles or graphics. Preserve the apartment walls. Realistic parallax.
 
 ### Exterior prompt
 

@@ -3,6 +3,7 @@ import type { ModelId } from "@/data/units";
 import type { TourImages } from "./ApartmentTour";
 import Walkthrough from "./Walkthrough";
 import { scrub } from "@/components/media/scrub";
+import chakaFlight from "@/assets/flights/chaka.mp4";
 import ceibaFlight from "@/assets/flights/ceiba.mp4";
 
 const ease = (p: number, start: number, end: number) => {
@@ -11,7 +12,7 @@ const ease = (p: number, start: number, end: number) => {
 };
 
 export default function Flight({ images, model, reduced }: { images: TourImages; model: ModelId; reduced: boolean }) {
-  const clip = model === "ceiba" ? ceibaFlight : undefined;
+  const clip = model === "ceiba" ? ceibaFlight : chakaFlight;
   const preview = useRef<HTMLCanvasElement>(null);
   const living = images.models[model].panos.living;
   // Use the tour camera for the last part of the flight at any screen ratio.
@@ -22,7 +23,6 @@ export default function Flight({ images, model, reduced }: { images: TourImages;
     let dispose: (() => void) | undefined;
     const hide = () => {
       canvas.style.visibility = "hidden";
-      canvas.parentElement?.style.removeProperty("--fallback");
     };
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -35,7 +35,6 @@ export default function Flight({ images, model, reduced }: { images: TourImages;
             dispose = viewer.dispose;
             viewer.show({ src: living.src }, () => {
               canvas.style.visibility = "visible";
-              if (!clip) canvas.parentElement?.style.setProperty("--fallback", "0");
             });
           })
           .catch(hide);
@@ -48,7 +47,7 @@ export default function Flight({ images, model, reduced }: { images: TourImages;
       observer.disconnect();
       dispose?.();
     };
-  }, [living.src, reduced, clip]);
+  }, [living.src, reduced]);
   const host = useRef<HTMLDivElement>(null);
   const { iso, sala } = images.models[model];
   const [start, setStart] = useState<"plan" | "room" | null>(null);
@@ -57,10 +56,9 @@ export default function Flight({ images, model, reduced }: { images: TourImages;
     const stage = host.current!;
     const track = stage.closest<HTMLElement>("[data-flight]")!;
     const video = stage.querySelector("video");
-    const player =
-      video && clip
-        ? scrub(video, clip, (visible) => stage.style.setProperty("--ready", visible ? "1" : "0"))
-        : undefined;
+    const player = video
+      ? scrub(video, clip, (visible) => stage.style.setProperty("--ready", visible ? "1" : "0"))
+      : undefined;
     let frame = 0;
     function draw() {
       frame = 0;
@@ -80,11 +78,18 @@ export default function Flight({ images, model, reduced }: { images: TourImages;
       if (video) {
         const target = Math.max(0, Math.min(1, (p - 0.025) / 0.935));
         // Fit the full apartment, then fill portrait screens as the camera
-        // approaches the terrace. The movie itself supplies the dolly motion.
+        // enters the living room. The movie itself supplies the dolly motion.
         const cover = Math.max(width / 1.778, height);
-        const fill = ease(target, 0.08, 0.43);
+        const fill = model === "chaka" ? ease(target, 0.16, 0.6) : ease(target, 0.08, 0.43);
         const scale = (fit + (cover - fit) * fill) / isoHeight;
         stage.style.setProperty("--video-scale", String(scale));
+        if (model === "chaka") {
+          // The TV lounge sits left of center until the camera turns toward the kitchen.
+          const trackLeft = ease(target, 0.04, 0.28) * (1 - ease(target, 0.32, 0.5));
+          const offset = 0.13 * trackLeft * scale * isoHeight * 1.778;
+          stage.style.setProperty("--video-x", offset + "px");
+          stage.style.setProperty("--entry", String(ease(target, 0, 0.025)));
+        }
         player?.set(target);
       }
       const scale = model === "chaka" ? 3.6 : 2.38;
@@ -94,7 +99,7 @@ export default function Flight({ images, model, reduced }: { images: TourImages;
       stage.style.setProperty("--iso", `translate3d(${dx}px,${dy}px,0) scale(${zoom})`);
       stage.style.setProperty("--room", String(room));
       stage.style.setProperty("--inside", String(1 + 0.16 * (1 - ease(p, 0.48, 0.96))));
-      stage.style.setProperty("--landing", String(clip ? ease(p, 0.69, 0.96) : room));
+      stage.style.setProperty("--landing", String(model === "chaka" ? ease(p, 0.85, 0.96) : ease(p, 0.69, 0.96)));
       stage.style.setProperty("--progress", String(p));
     }
     function queue() {
@@ -136,19 +141,17 @@ export default function Flight({ images, model, reduced }: { images: TourImages;
             alt=""
             loading="lazy"
             className="absolute inset-0 size-full object-cover"
-            style={{ opacity: "var(--fallback,var(--room,0))", transform: "scale(var(--inside,1))" }}
+            style={{ opacity: "var(--room,0)", transform: "scale(var(--inside,1))" }}
           />
-          {clip && (
-            <div className="absolute inset-0 bg-[#e3e9f5]" style={{ opacity: "var(--ready,0)" }}>
-              <video
-                muted
-                playsInline
-                preload="none"
-                className="size-full object-contain"
-                style={{ transform: "scale(var(--video-scale,1))" }}
-              />
-            </div>
-          )}
+          <div className="absolute inset-0 bg-[#e3e9f5]" style={{ opacity: "calc(var(--ready,0) * var(--entry,1))" }}>
+            <video
+              muted
+              playsInline
+              preload="none"
+              className="size-full object-contain"
+              style={{ transform: "translateX(var(--video-x,0px)) scale(var(--video-scale,1))" }}
+            />
+          </div>
           <canvas
             ref={preview}
             className="pointer-events-none absolute inset-x-0 bottom-0 h-dvh w-full"
