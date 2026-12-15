@@ -69,8 +69,8 @@ export default function ApartmentTour({ images }: { images: TourImages }) {
       <div data-flight className={reduced ? "container-page" : "h-[255svh] md:h-[295svh]"}>
         <div className={reduced ? "py-6" : "scroll-scene-stage isolate"}>
           <Flight key={modelId} images={images} model={modelId} reduced={reduced} />
-          <div className="container-page relative z-10 flex h-full flex-col items-start justify-between py-6 md:py-10">
-            <div className="flex w-full flex-wrap items-center justify-between gap-3">
+          <div className="container-page pointer-events-none relative z-10 flex h-full flex-col items-start justify-between py-6 md:py-10">
+            <div className="pointer-events-auto flex w-full flex-wrap items-center justify-between gap-3">
               <h2 className="title-caps text-3xl md:text-5xl">Dos modelos</h2>
               <ToggleGroup
                 className="rounded-full bg-sand"
@@ -93,7 +93,7 @@ export default function ApartmentTour({ images }: { images: TourImages }) {
                   </div>
                   <a
                     href="#disponibles"
-                    className="pressable rounded-full border border-white/70 px-5 py-2 text-sm hover:bg-white/10"
+                    className="pointer-events-auto pressable rounded-full border border-white/70 px-5 py-2 text-sm hover:bg-white/10"
                   >
                     Ver disponibilidad ↓
                   </a>
@@ -105,9 +105,9 @@ export default function ApartmentTour({ images }: { images: TourImages }) {
       </div>
       {reduced && <SplitScroll steps={steps} />}
 
-      <div id="disponibles" className="container-page pt-14 md:pt-20">
-        <p className="mb-6 max-w-3xl text-ink-soft">
-          {m.rooms.join(" · ")} · {m.parkingSpaces} estacionamiento
+      <div id="disponibles" className="container-page pt-8 md:pt-12">
+        <p className="mb-4 max-w-3xl text-ink-soft">
+          {m.rooms.join(" · ")} · {m.parkingSpaces} cajón de estacionamiento
         </p>
         <div className="flex flex-col gap-2 md:flex-row md:items-baseline md:justify-between">
           <h3 className="title-caps text-3xl md:text-5xl">Disponibles modelo {m.name}</h3>
@@ -115,24 +115,30 @@ export default function ApartmentTour({ images }: { images: TourImages }) {
             {free.length} de {units.length} disponibles
           </p>
         </div>
-        <ul className="mt-6 divide-y divide-line border-y border-line">
+        <ul className="mt-4 divide-y divide-line border-y border-line">
           {free.map((u) => (
-            <li key={u.number} className="flex flex-wrap items-center gap-x-6 gap-y-3 py-4">
-              <span className="font-display w-20 text-3xl tabular-nums">{u.number}</span>
-              <span className="w-20 text-sm text-ink-soft">Nivel {u.floor}</span>
-              <span className="w-24 text-sm text-ink-soft">{totalM2(m)} m²</span>
-              <span className="text-sm tabular-nums">{money(u.price)}</span>
-              <span className="ml-auto flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  disabled
-                  title="Plano disponible próximamente"
-                  className="rounded-full border border-line px-4 py-2 text-xs text-ink-soft opacity-60"
+            <li
+              key={u.number}
+              className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-0.5 py-3 sm:flex sm:gap-x-6"
+            >
+              <span className="font-display row-span-2 text-3xl tabular-nums sm:w-20">{u.number}</span>
+              <span className="flex gap-2 text-xs text-ink-soft sm:gap-6 sm:text-sm">
+                <span>Nivel {u.floor}</span>
+                <span>{totalM2(m)} m²</span>
+              </span>
+              <span className="col-start-2 text-sm tabular-nums">{money(u.price)}</span>
+              <span className="col-start-3 row-span-2 row-start-1 sm:ml-auto">
+                <WhatsAppButton
+                  className="min-h-11"
+                  message={unitMessage(u)}
+                  source="departamentos"
+                  unit={u.number}
+                  size="sm"
                 >
-                  Plano (pronto)
-                </button>
-                <WhatsAppButton message={unitMessage(u)} source="departamentos" unit={u.number} size="sm">
-                  Preguntar por el {u.number}
+                  <span className="sm:hidden">
+                    Consultar<span className="sr-only"> el {u.number}</span>
+                  </span>
+                  <span className="hidden sm:inline">Preguntar por el {u.number}</span>
                 </WhatsAppButton>
               </span>
             </li>

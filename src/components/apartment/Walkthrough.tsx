@@ -1,4 +1,3 @@
-import { useReducedMotion } from "@/lib/useReducedMotion";
 import type { Framing, mount } from "./panorama";
 import type { Interior } from "./atmosphere";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -102,8 +101,6 @@ function Panorama({
   index,
   go,
   fallback,
-  paused,
-  toggle,
 }: {
   preview?: React.RefObject<HTMLCanvasElement | null> | null;
   framing: React.RefObject<Framing>;
@@ -113,15 +110,12 @@ function Panorama({
   index: number;
   go: (i: number) => void;
   fallback: () => void;
-  paused: boolean;
-  toggle: () => void;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const cover = useRef<HTMLCanvasElement>(null);
   const [viewer, setViewer] = useState<ReturnType<typeof mount>>();
   const [poster] = useState(stops[index].photo.src);
   const stop = stops[index];
-  const reduced = useReducedMotion();
   useEffect(() => {
     let cancelled = false;
     let instance: ReturnType<typeof mount> | undefined;
@@ -139,7 +133,6 @@ function Panorama({
       instance?.dispose();
     };
   }, [fallback, framing]);
-  useEffect(() => viewer?.pause(paused), [viewer, paused]);
   useEffect(() => {
     if (!viewer) return;
     return viewer.show({ src: stop.src, high: stop.high, interior: stop.interior }, () => setShown(index));
@@ -166,7 +159,7 @@ function Panorama({
         ref={ref}
         tabIndex={0}
         aria-label={stop.name + " · Usa las flechas para girar y + o − para acercar o alejar"}
-        className="absolute inset-0 size-full cursor-grab touch-none active:cursor-grabbing motion-safe:transition-opacity motion-safe:duration-500"
+        className="absolute inset-0 size-full cursor-grab touch-none active:cursor-grabbing motion-safe:transition-opacity motion-safe:duration-200"
         style={{ opacity: shown === undefined ? 0 : 1 }}
       />
       <canvas ref={cover} aria-hidden="true" className="pointer-events-none absolute inset-0 size-full opacity-0" />
@@ -180,7 +173,7 @@ function Panorama({
           data-elevation={elevation}
           hidden
           onClick={() => go(id)}
-          className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/70 bg-black/50 px-3 py-2 text-sm whitespace-nowrap text-white shadow-md backdrop-blur-sm hover:bg-espresso motion-safe:transition-opacity motion-safe:duration-300 motion-safe:delay-300"
+          className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/70 bg-black/50 px-3 py-2 text-sm whitespace-nowrap text-white shadow-md backdrop-blur-sm hover:bg-espresso motion-safe:transition-opacity motion-safe:duration-200"
         >
           <span aria-hidden>↑　</span>
           {stops[id].name}
@@ -188,15 +181,6 @@ function Panorama({
       ))}
       {shown !== undefined && (
         <div className="absolute right-4 top-1/3 flex -translate-y-1/2 flex-col gap-2 md:top-1/2">
-          {stops[shown].interior && !reduced && (
-            <button
-              className={circle}
-              aria-label={paused ? "Reanudar movimiento" : "Pausar movimiento"}
-              onClick={toggle}
-            >
-              <span className="text-sm">{paused ? "▶" : "Ⅱ"}</span>
-            </button>
-          )}
           {[
             ["+", "Acercar"],
             ["Home", "Centrar"],
@@ -216,17 +200,18 @@ export default function Walkthrough({
   model,
   preview,
   start,
+  initial,
   onExit,
 }: {
   images: TourImages;
   model: ModelId;
   preview?: React.RefObject<HTMLCanvasElement | null> | null;
+  initial: Framing;
   start: "plan" | "room";
   onExit: () => void;
 }) {
-  const framing = useRef<Framing>({});
+  const framing = useRef<Framing>({ ...initial });
   const dialog = useRef<HTMLDialogElement>(null);
-  const [paused, setPaused] = useState(false);
   const [plan, setPlan] = useState(start === "plan");
   const [index, setIndex] = useState(0);
   const [shown, setShown] = useState<number>();
@@ -237,6 +222,8 @@ export default function Walkthrough({
     m = images.models[model];
   const caption = failed ? index : (shown ?? index);
   const go = (i: number) => {
+    delete framing.current.image;
+    delete framing.current.yaw;
     setIndex((i + stops.length) % stops.length);
     setPlan(false);
   };
@@ -305,8 +292,6 @@ export default function Walkthrough({
           index={index}
           go={go}
           fallback={showFallback}
-          paused={paused}
-          toggle={() => setPaused(!paused)}
         />
       )}
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 bg-gradient-to-b from-black/80 to-transparent p-5 pb-12 md:p-9 md:pb-16">
@@ -318,7 +303,7 @@ export default function Walkthrough({
           {!plan && !failed && <p className="mt-1 text-xs">Arrastra para girar</p>}
         </div>
         <button className={pill + " pointer-events-auto shrink-0"} onClick={() => dialog.current?.close()}>
-          Cerrar ×
+          Cerrar <span aria-hidden>×</span>
         </button>
       </div>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 bg-gradient-to-t from-black/80 to-transparent px-4 pt-12 pb-6 md:pb-9">

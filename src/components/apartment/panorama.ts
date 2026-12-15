@@ -6,7 +6,7 @@ import {
   Scene,
   SphereGeometry,
   SRGBColorSpace,
-  type Texture,
+  Texture,
   TextureLoader,
   Vector3,
   WebGLRenderer,
@@ -14,7 +14,7 @@ import {
 
 const WIDEST = 0.82;
 
-export type Framing = { zoom?: number; pitch?: number };
+export type Framing = { zoom?: number; pitch?: number; yaw?: number; elapsed?: number; image?: HTMLImageElement };
 type Room = { src: string; high?: string; interior?: Interior };
 
 // Keep the camera and WebGL context alive between rooms. Only the current
@@ -41,7 +41,7 @@ export function mount(
   let texture: Texture | undefined;
   let live = true,
     loaded = false,
-    yaw = 0,
+    yaw = framing.yaw ?? 0,
     pitch = framing.pitch ?? 0,
     zoom = framing.zoom ?? WIDEST;
   let pins: HTMLElement[] = [];
@@ -86,10 +86,14 @@ export function mount(
     let cancelled = false;
     async function load() {
       try {
-        const next = await loader.loadAsync(full ? high : src).catch((error) => {
-          if (!full || cancelled) throw error;
-          return loader.loadAsync(src);
-        });
+        // Start with the decoded preview immediately and upgrade only the texture.
+        const seed = !loaded && framing.image;
+        const next = seed
+          ? new Texture(seed)
+          : await loader.loadAsync(full ? high : src).catch((error) => {
+              if (!full || cancelled) throw error;
+              return loader.loadAsync(src);
+            });
         if (!live || cancelled) {
           next.dispose();
           return;
@@ -99,12 +103,13 @@ export function mount(
         releaseRoom();
         texture = next;
         texture.colorSpace = SRGBColorSpace;
+        if (seed) texture.needsUpdate = true;
         material = new MeshBasicMaterial({ map: texture });
         scene.add(new Mesh(sphere, material));
         effects = interior ? atmosphere(scene, material, interior) : undefined;
         effects?.advance(elapsed);
         // Each panorama's zero heading points at its own main feature.
-        yaw = 0;
+        if (loaded) yaw = 0;
         pins = Array.from(canvas.parentElement!.querySelectorAll<HTMLElement>("[data-bearing]"));
         loaded = true;
         draw();
@@ -116,6 +121,18 @@ export function mount(
         }
         ready();
         sync();
+        if (seed && full) {
+          const detail = await loader.loadAsync(high).catch(() => null);
+          if (!detail) return;
+          if (cancelled || !live || texture !== next) {
+            detail.dispose();
+            return;
+          }
+          detail.colorSpace = SRGBColorSpace;
+          texture = material.map = detail;
+          next.dispose();
+          draw();
+        }
       } catch {
         if (live && !cancelled) fail();
       }
@@ -127,9 +144,9 @@ export function mount(
   }
   let visible = false,
     frame = 0,
-    elapsed = 0,
-    previous = 0,
-    paused = false;
+    enabled = !preview,
+    elapsed = framing.elapsed ?? 0,
+    previous = 0;
   function animate(now: number) {
     if (!effects || !live) return;
     if (now - previous >= 1000 / 60 - 1) {
@@ -143,12 +160,16 @@ export function mount(
   function sync() {
     cancelAnimationFrame(frame);
     previous = 0;
-    if (loaded && effects && visible && !document.hidden && !reduced.matches && !paused)
+    if (enabled && loaded && effects && visible && !document.hidden && !reduced.matches)
       frame = requestAnimationFrame(animate);
   }
-  function pause(value: boolean) {
-    paused = value;
+  function setActive(value: boolean) {
+    if (enabled === value) return;
+    enabled = value;
     sync();
+  }
+  function snapshot(): Framing {
+    return { yaw, pitch, zoom, elapsed, image: texture?.image as HTMLImageElement | undefined };
   }
   reduced.addEventListener("change", sync);
   document.addEventListener("visibilitychange", sync);
@@ -222,6 +243,7 @@ export function mount(
     draw();
   };
   canvas.onwheel = (e) => {
+    if (preview) return;
     e.preventDefault();
     changeZoom(Math.exp(-e.deltaY * 0.001));
   };
@@ -262,5 +284,5 @@ export function mount(
     renderer.dispose();
     renderer.forceContextLoss();
   }
-  return { dispose, control, pause, show };
+  return { dispose, control, show, setActive, snapshot };
 }

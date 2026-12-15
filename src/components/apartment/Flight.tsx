@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { Framing, mount } from "./panorama";
 import type { ModelId } from "@/data/units";
 import type { TourImages } from "./ApartmentTour";
 import Walkthrough from "./Walkthrough";
@@ -14,6 +15,11 @@ const ease = (p: number, start: number, end: number) => {
 export default function Flight({ images, model, reduced }: { images: TourImages; model: ModelId; reduced: boolean }) {
   const clip = model === "ceiba" ? ceibaFlight : chakaFlight;
   const preview = useRef<HTMLCanvasElement>(null);
+  const viewerRef = useRef<ReturnType<typeof mount> | null>(null);
+  const [entry, setEntry] = useState<Framing>({});
+  const landing = useRef(false);
+  const touring = useRef(false);
+  const [start, setStart] = useState<"plan" | "room" | null>(null);
   const living = images.models[model].panos.living;
   // Use the tour camera for the last part of the flight at any screen ratio.
   useEffect(() => {
@@ -23,6 +29,7 @@ export default function Flight({ images, model, reduced }: { images: TourImages;
     let dispose: (() => void) | undefined;
     const hide = () => {
       canvas.style.visibility = "hidden";
+      host.current?.removeAttribute("data-interactive");
     };
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -32,9 +39,12 @@ export default function Flight({ images, model, reduced }: { images: TourImages;
           .then(({ mount }) => {
             if (disposed) return;
             const viewer = mount(canvas, document.createElement("canvas"), {}, hide, true);
+            viewerRef.current = viewer;
+            viewer.setActive(landing.current && !touring.current);
             dispose = viewer.dispose;
-            viewer.show({ src: living.src }, () => {
+            viewer.show({ src: living.src, interior: model }, () => {
               canvas.style.visibility = "visible";
+              host.current?.toggleAttribute("data-interactive", landing.current);
             });
           })
           .catch(hide);
@@ -45,12 +55,12 @@ export default function Flight({ images, model, reduced }: { images: TourImages;
     return () => {
       disposed = true;
       observer.disconnect();
+      viewerRef.current = null;
       dispose?.();
     };
-  }, [living.src, reduced]);
+  }, [living.src, reduced, model]);
   const host = useRef<HTMLDivElement>(null);
   const { iso, sala } = images.models[model];
-  const [start, setStart] = useState<"plan" | "room" | null>(null);
   useEffect(() => {
     if (reduced || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const stage = host.current!;
@@ -103,6 +113,14 @@ export default function Flight({ images, model, reduced }: { images: TourImages;
       stage.style.setProperty("--inside", String(1 + 0.16 * (1 - ease(p, 0.48, 0.96))));
       stage.style.setProperty("--landing", String(model === "chaka" ? ease(p, 0.85, 0.96) : ease(p, 0.69, 0.96)));
       stage.style.setProperty("--progress", String(p));
+      const interactive = p >= 0.96 && rect.bottom > 0;
+      landing.current = interactive;
+      stage.toggleAttribute("data-interactive", interactive && preview.current?.style.visibility === "visible");
+      viewerRef.current?.setActive(interactive && !touring.current);
+      if (p < 0.85 && stage.hasAttribute("data-turned")) {
+        viewerRef.current?.control("Home");
+        stage.removeAttribute("data-turned");
+      }
     }
     function queue() {
       if (!frame) frame = requestAnimationFrame(draw);
@@ -121,12 +139,15 @@ export default function Flight({ images, model, reduced }: { images: TourImages;
   }, [model, reduced, clip]);
   function launch() {
     const p = Number(host.current?.style.getPropertyValue("--progress"));
+    setEntry(landing.current ? (viewerRef.current?.snapshot() ?? {}) : {});
+    touring.current = true;
+    viewerRef.current?.setActive(false);
     setStart(!reduced && p < 0.5 ? "plan" : "room");
   }
   return (
     <>
       {!reduced && (
-        <div ref={host} className="absolute inset-0 overflow-hidden bg-[#e3e9f5]" aria-hidden="true">
+        <div ref={host} className="group absolute inset-0 overflow-hidden bg-[#e3e9f5]" aria-hidden="true">
           <img
             src={iso.src}
             srcSet={iso.srcSet}
@@ -156,10 +177,14 @@ export default function Flight({ images, model, reduced }: { images: TourImages;
           </div>
           <canvas
             ref={preview}
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-dvh w-full"
+            onPointerDown={() => host.current?.setAttribute("data-turned", "")}
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-dvh w-full cursor-grab touch-pan-y active:cursor-grabbing group-data-[interactive]:pointer-events-auto"
             style={{ visibility: "hidden", opacity: "var(--landing,0)", transform: "scale(var(--inside,1))" }}
           />
-          <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,.83),transparent_40%,transparent_78%,rgba(235,230,223,.86))]" />
+          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,.83),transparent_40%,transparent_78%,rgba(235,230,223,.86))]" />
+          <span className="pointer-events-none absolute inset-x-0 top-1/2 mx-auto w-fit rounded-full bg-black/45 px-4 py-2 text-sm text-white opacity-0 transition-opacity duration-200 group-data-[interactive]:animate-[tour-hint_3s_ease-out] group-data-[turned]:hidden">
+            Arrastra para girar
+          </span>
           <div
             className="absolute inset-x-0 bottom-0 h-1 origin-left bg-sand"
             style={{ transform: "scaleX(var(--progress,0))" }}
@@ -179,7 +204,18 @@ export default function Flight({ images, model, reduced }: { images: TourImages;
         Recorrer departamento ↗
       </button>
       {start && (
-        <Walkthrough preview={preview} images={images} model={model} start={start} onExit={() => setStart(null)} />
+        <Walkthrough
+          initial={entry}
+          preview={preview}
+          images={images}
+          model={model}
+          start={start}
+          onExit={() => {
+            touring.current = false;
+            setStart(null);
+            viewerRef.current?.setActive(landing.current);
+          }}
+        />
       )}
     </>
   );
