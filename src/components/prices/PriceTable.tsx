@@ -54,7 +54,7 @@ export default function PriceTable() {
 
   return (
     <div className="mt-10">
-      <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-4 max-[390px]:[&_button]:px-2.5">
         <ToggleGroup label="Modelo" value={model} options={MODEL_FILTER} onChange={setModel} />
         <ToggleGroup label="Nivel" value={floor} options={FLOOR_FILTER} onChange={setFloor} />
         <label className="flex cursor-pointer items-center gap-2 text-sm text-ink-soft">

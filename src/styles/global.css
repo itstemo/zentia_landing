@@ -54,9 +54,9 @@ html {
 
 /* Vertical rhythm shared by every section. */
 @utility section-y {
-  padding-block: 3.5rem;
+  padding-block: 2.5rem;
   @media (width >= 48rem) {
-    padding-block: 6rem;
+    padding-block: 4rem;
   }
 }
 
@@ -306,3 +306,8 @@ p {
   #top.scroll-scene { height: 100svh; }
 }
 html:has(dialog[open]) { overflow: hidden; }
+
+@keyframes tour-hint {
+  0%, 100% { opacity: 0; }
+  10%, 80% { opacity: 1; }
+}

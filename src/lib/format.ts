@@ -4,5 +4,5 @@ const millionsFmt = new Intl.NumberFormat("es-MX", { minimumFractionDigits: 2, m
 
 export const money = (n: number) => mxn.format(n);
 export const moneyCents = (n: number) => mxnCents.format(n);
-export const millions = (n: number) => `$${millionsFmt.format(n / 1_000_000)} M`;
+export const millions = (n: number) => `$${millionsFmt.format(n / 1_000_000)}\u00a0M`;
 export const num = (n: number) => n.toLocaleString("es-MX");
