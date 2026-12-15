@@ -8,7 +8,7 @@ type Props = {
 export default function SectionHeader({ title, accent, children }: Props) {
   return (
     <div>
-      <h2 className="title-caps max-w-2xl text-4xl md:text-6xl">
+      <h2 className="title-caps max-w-2xl text-4xl max-[370px]:text-3xl md:text-6xl">
         {title}
         {accent && <span className="font-display mt-2 block text-[0.62em] leading-tight tracking-normal text-ink-soft normal-case italic">{accent}</span>}
       </h2>

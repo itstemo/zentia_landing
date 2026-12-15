@@ -78,7 +78,7 @@ Run: `npm install && npm run dev` (port 3000). Check: `npm run check`. Build: `n
 | Section 1 hero (text + visual slot) | Recut exterior with a slower finish | [#15](https://github.com/itstemo/zentia_landing/pull/15), [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 2 map with animated routes | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 3 amenities | Five full-width renders with direct navigation, reduced motion and image fallback | [#16](https://github.com/itstemo/zentia_landing/pull/16), [#14](https://github.com/itstemo/zentia_landing/pull/14) |
-| Section 4 apartment scroll + availability list | Render transition and room gallery, plan downloads disabled | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
+| Section 4 apartment scroll + availability list | Draggable landing, progressive 8K tour and compact availability. Unit-specific downloads still unavailable. | [#17](https://github.com/itstemo/zentia_landing/pull/17), [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 5 prices + payment plan | Currency and price-change notice simplified | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Real renders in `src/assets/media` (hero, alberca, terraza social, cowork, acceso, aerial, façade, Chaká cutaway, both living rooms) | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Parking render and amenities | Original parking render added. Rooftop and grills are included in Terraza social, gym in Servicios. | [#13](https://github.com/itstemo/zentia_landing/pull/13) |
@@ -136,6 +136,8 @@ Rules: every clip starts and ends on a real render; 1080p+, 24–30 fps, no audi
 - [ ] Legal review of price and payment wording (NOM-247-SE-2021).
 
 ## Log
+
+- **2026-12-15** · [#17](https://github.com/itstemo/zentia_landing/pull/17) · Removed tour pause controls and carried the decoded panorama, camera and animation phase from the landing into both tours. Tightened mobile spacing and fixed contact overlap. The local Nano Banana comparison in `assets/source/tour-comparison/comparison.html` uses matched angles. Retained the live textures.
 
 - **2026-12-14** · [#16](https://github.com/itstemo/zentia_landing/pull/16) · Removed repeated render labels and the amenities pause button. Kept the general disclaimer in the footer and retained room controls and reduced motion.
 
