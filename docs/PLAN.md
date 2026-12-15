@@ -75,7 +75,7 @@ Run: `npm install && npm run dev` (port 3000). Check: `npm run check`. Build: `n
 | --- | --- | --- |
 | Repo, scaffold (Next.js 16, then migrated to Astro 7), Tailwind v4 | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Brochure palette and font stand-ins | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
-| Section 1 hero (text + visual slot) | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
+| Section 1 hero (text + visual slot) | Recut exterior with a slower finish | [#15](https://github.com/itstemo/zentia_landing/pull/15), [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 2 map with animated routes | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 3 amenities scroll scaffold | Five illustrated stops | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 4 apartment scroll + availability list | Render transition and room gallery, plan downloads disabled | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
@@ -157,6 +157,7 @@ Rules: every clip starts and ends on a real render; 1080p+, 24–30 fps, no audi
 
 - **2026-12-14** · Connected both apartment fly-ins to interactive plans and six illustrative AI panoramas with original renders available. Four Ceiba stops and six Chaká stops. Shared bedroom and bathroom references, limited Chaká kitchen. Local preview only. No PR.
 
+- **2026-12-14** · [#15](https://github.com/itstemo/zentia_landing/pull/15) · Re-encoded exterior frames 0–187 to exclude the disappearing white sedan. Verified forward and reverse seeking and reduced motion.
 - **2026-12-14** · Replaced the three 720p tests with five-second 1080p clips at 48 fps. Verified scrolling in both directions, model switching, gallery navigation, reduced motion and failed video requests in Chromium. Local only. See [encoding notes](FLIGHT-TEST.md).
 
 - **2026-12-14** · Generated one Ceiba clip via Gemini Omni 1.2 Flash. Integrated 120 silent frames with scroll seeking, verified forward and reverse desktop and mobile. Chaká still uses the render transition. Local only.
