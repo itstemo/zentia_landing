@@ -84,18 +84,20 @@ export default function Flight({ images, model, reduced }: { images: TourImages;
         const scale = (fit + (cover - fit) * fill) / isoHeight;
         stage.style.setProperty("--video-scale", String(scale));
         if (model === "chaka") {
-          // The TV lounge sits left of center until the camera turns toward the kitchen.
-          const trackLeft = ease(target, 0.04, 0.28) * (1 - ease(target, 0.32, 0.5));
-          const offset = 0.13 * trackLeft * scale * isoHeight * 1.778;
-          stage.style.setProperty("--video-x", offset + "px");
+          // Follow the right-hand dining area as the portrait crop narrows.
+          const videoWidth = scale * isoHeight * 1.778;
+          const track = ease(target, 0.04, 0.25) * (1 - ease(target, 0.26, 0.48));
+          const offset = Math.min(0.21 * videoWidth * track, Math.max(0, (videoWidth - width) / 2));
+          stage.style.setProperty("--video-x", -offset + "px");
           stage.style.setProperty("--entry", String(ease(target, 0, 0.025)));
         }
         player?.set(target);
       }
-      const scale = model === "chaka" ? 3.6 : 2.38;
+      const scale = model === "chaka" ? 3.7 : 2.38;
       const zoom = (fit / isoHeight) * (1 + push * (scale - 1));
-      const dx = (model === "ceiba" ? 0.024 : 0.17) * fit * 1.778 * push * scale;
-      const dy = -(model === "ceiba" ? 0.16 : -0.055) * fit * push * scale;
+      // In the original cutaway the sofa and dining chairs flank the entry at (64%, 62%).
+      const dx = (model === "ceiba" ? 0.024 : -0.14) * fit * 1.778 * push * scale;
+      const dy = -(model === "ceiba" ? 0.16 : 0.12) * fit * push * scale;
       stage.style.setProperty("--iso", `translate3d(${dx}px,${dy}px,0) scale(${zoom})`);
       stage.style.setProperty("--room", String(room));
       stage.style.setProperty("--inside", String(1 + 0.16 * (1 - ease(p, 0.48, 0.96))));

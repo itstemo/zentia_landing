@@ -137,6 +137,8 @@ Rules: every clip starts and ends on a real render; 1080p+, 24–30 fps, no audi
 
 ## Log
 
+- **2026-12-14** · [#13](https://github.com/itstemo/zentia_landing/pull/13) · Corrected Chaká’s entry to the right-hand living and dining space. Removed the leftward camera tracking and corrected the still fallback.
+
 - **2026-12-14** · [#13](https://github.com/itstemo/zentia_landing/pull/13) · Added the reverse lounge animation in Cocina and multiple moving leaf clusters. Verified motion and pause in Sala, Cocina and both bedrooms.
 
 - **2026-12-14** · [#13](https://github.com/itstemo/zentia_landing/pull/13) · Removed the internal price sheet label from the public pricing note.
