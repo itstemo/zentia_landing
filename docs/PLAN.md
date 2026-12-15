@@ -2,7 +2,7 @@
 
 > **For future agent sessions:** read this file first. Update the **Status** table and the **Log** at the end of every session, and link the PR you opened. This file is the source of truth for the plan.
 
-A one-page scrolling site for Zentia that turns the brochure and renders into five interactive sections, each ending in a WhatsApp call to action. Sections 1, 2 and 5 work with what we have today. Section 3 uses render steps. The hero previews the orbit. Section 4 uses model-specific render transitions.
+A one-page scrolling site for Zentia that turns the brochure and renders into five interactive sections, each ending in a WhatsApp call to action. Sections 1, 2 and 5 work with what we have today. Section 3 animates the five original amenity renders. The hero previews the orbit. Section 4 uses model-specific render transitions.
 
 ## Project facts
 
@@ -44,13 +44,13 @@ Tokens live in `@theme` in `src/app/globals.css`; the few colors JS needs (deck.
 | --- | --- | --- | --- | --- |
 | 1 | Hero / overview | Text left: pitch, 4 key facts, amenities, WhatsApp + "Ver precios" | Scroll from the aerial to the street facade | Drone approach with the building tracked in |
 | 2 | Ubicación | MapLibre + deck.gl map, 12 places, category filters, list, hover/tap draws the drive route and shows km + minutes | (the map is the visual) | Mapbox satellite if needed |
-| 3 | Amenidades | 5 illustrated stops (text left) | A1–A8, sticky panel on the right crossfades per step | 360° tour from the building model |
+| 3 | Amenidades | 5 full-width renders with overlaid captions | Scroll or use the five segment buttons | 360° tour from the building model |
 | 4 | Departamentos | Ceiba/Chaká switch, cutaway to living room with specs; availability list with WhatsApp per unit | Scroll video, interactive floor plans and linked AI panoramas | Real fly-through, 360° rooms |
 | 5 | Precios | 36-unit table, filters, expanding payment plan per unit, WhatsApp per unit | none | data from a Google Sheet |
 
 ## Code map
 
-Astro 7, static output (`dist/`). Sections are rendered to HTML at build time; only four parts hydrate as React islands (`client:visible`): `LocationExplorer`, the amenities `SplitScroll`, `ApartmentTour` and `PriceTable`. React components used without a `client:` directive ship no JS. The Next.js version is kept on the `nextjs-reference` branch.
+Astro 7, static output (`dist/`). Sections are rendered to HTML at build time; only four parts hydrate as React islands (`client:visible`): `LocationExplorer`, `AmenityTour`, `ApartmentTour` and `PriceTable`. React components used without a `client:` directive ship no JS. The Next.js version is kept on the `nextjs-reference` branch.
 
 - `src/pages/index.astro`: section order. `src/components/Nav.astro`: fixed nav with section links and the current-section underline; its height is `--nav-h` in global.css. Sections use the `section-y` utility for vertical spacing. `src/layouts/Layout.astro`: head, fonts (Astro fonts API, self-hosted), and the page-wide WhatsApp click listener.
 - `src/components/sections/*.astro`: one per section; they load images and pass data to islands.
@@ -61,7 +61,7 @@ Astro 7, static output (`dist/`). Sections are rendered to HTML at build time; o
 - `src/components/ui/`: `WhatsApp` (link, button, icon), `ToggleGroup` (all filters and the model switch), `SectionHeader` (caps title plus an optional italic `accent` line), `Stat`, `VisualSlot`, `SplitScroll`.
 - `src/lib/media.ts` + `src/components/media/`: every visual slot takes a `Media` (`image` or `video` today) and renders through `MediaView`; `VisualSlot` (scroll-tour panels) wraps it with the "visual pendiente" placeholder. `ScrollScene.astro` pins a stage while you scroll through its `length` and exposes progress as the CSS view timeline `--scene`; the hero uses it. `ImageBreak.astro` is the full-width render between sections.
 - **Where the 3D work plugs in:** See the [December 14 proposal](TOURS.md) for the hero orbit, two cutaway approaches and planned linked panoramas. Keep the delivery image before Precios.
-- `SplitScroll`: copy steps left, sticky visual right, active step via IntersectionObserver; copy fades up with CSS scroll-driven animation (`.reveal`). This is where the scroll-scrubbed image sequences plug in.
+- `AmenityTour` tracks the nearest step and scales each amenity image with scroll. The active render uses `src/components/media/amenity.ts` and `amenity.frag`. Masks use 560 × 315 reference coordinates. Recalibrate them if a source image changes.
 - `src/assets/media/*.jpg`: renders (2400 px masters). `src/lib/images.ts` emits each as WebP at 640/1024/1600/2400 px at build time; `responsiveImage()` returns it as `Media`. Drive files over 10 MB can't be pulled through the connector.
 - `src/components/location/*`: map (react-map-gl/maplibre + deck.gl `MapboxOverlay` for pins and the route; the Zentia pin is a MapLibre `Marker` pulsed in CSS). It only animates for 700 ms while a route draws. The MapLibre worker is bundled as its own file in builds; in dev a small middleware in `astro.config.mjs` serves it raw.
 - `src/components/prices/*`: table, payment plan. When prices move to a Google Sheet, load it in `src/data/units.ts` so every section updates together.
@@ -77,7 +77,7 @@ Run: `npm install && npm run dev` (port 3000). Check: `npm run check`. Build: `n
 | Brochure palette and font stand-ins | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 1 hero (text + visual slot) | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 2 map with animated routes | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
-| Section 3 amenities scroll scaffold | Five illustrated stops | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
+| Section 3 amenities | Five full-width renders with direct navigation, pause, reduced motion and image fallback | [#14](https://github.com/itstemo/zentia_landing/pull/14) |
 | Section 4 apartment scroll + availability list | Render transition and room gallery, plan downloads disabled | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 5 prices + payment plan | Currency and price-change notice simplified | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Real renders in `src/assets/media` (hero, alberca, terraza social, cowork, acceso, aerial, façade, Chaká cutaway, both living rooms) | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
@@ -136,6 +136,10 @@ Rules: every clip starts and ends on a real render; 1080p+, 24–30 fps, no audi
 - [ ] Legal review of price and payment wording (NOM-247-SE-2021).
 
 ## Log
+
+- **2026-12-14** · [#14](https://github.com/itstemo/zentia_landing/pull/14) · Replaced the amenities split layout with a full-width sticky gallery, shorter scroll intervals and selectable progress segments. Verified all five views at 320, 390 and 1200 px.
+
+- **2026-12-14** · [#14](https://github.com/itstemo/zentia_landing/pull/14) · Added scroll zoom, ripples, foliage and lighting to five amenities. Tested desktop, mobile, reduced motion, pause, disabled WebGL and offscreen suspension.
 
 - **2026-12-14** · [#13](https://github.com/itstemo/zentia_landing/pull/13) · Corrected Chaká’s entry to the right-hand living and dining space. Removed the leftward camera tracking and corrected the still fallback.
 
