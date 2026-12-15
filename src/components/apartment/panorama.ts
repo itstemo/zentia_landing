@@ -19,9 +19,16 @@ type Room = { src: string; high?: string; interior?: Interior };
 
 // Keep the camera and WebGL context alive between rooms. Only the current
 // panorama occupies GPU memory while the destination image is downloading.
-export function mount(canvas: HTMLCanvasElement, cover: HTMLCanvasElement, framing: Framing, fail: () => void) {
+export function mount(
+  canvas: HTMLCanvasElement,
+  cover: HTMLCanvasElement,
+  framing: Framing,
+  fail: () => void,
+  preview = false,
+) {
   const renderer = new WebGLRenderer({
     canvas,
+    preserveDrawingBuffer: preview,
     antialias: devicePixelRatio < 2,
     powerPreference: "low-power",
   });
@@ -162,11 +169,15 @@ export function mount(canvas: HTMLCanvasElement, cover: HTMLCanvasElement, frami
       sync();
     }
     for (const pin of pins) {
-      const a = (Number(pin.dataset.bearing) * Math.PI) / 180;
-      point.set(Math.cos(a), -0.19, Math.sin(a)).project(camera);
-      pin.hidden = point.z > 1 || point.z < 0 || Math.abs(point.x) > 0.8 || Math.abs(point.y) > 0.61;
-      pin.style.left = (point.x + 1) * 50 + "%";
-      pin.style.top = (1 - point.y) * 50 + "%";
+      const bearing = Number(pin.dataset.bearing);
+      const a = (bearing * Math.PI) / 180;
+      point.set(Math.cos(a), Number(pin.dataset.elevation ?? -0.19), Math.sin(a)).project(camera);
+      // Both bedroom doors share a hallway. Keep the labels in reach on narrow screens.
+      const compact = pin.dataset.elevation !== undefined && canvas.clientWidth < 850;
+      pin.hidden = point.z > 1 || point.z < 0 || Math.abs(point.x) > (compact ? 2.6 : 0.8) || Math.abs(point.y) > 0.61;
+      const left = (point.x + 1) * 50;
+      pin.style.left = compact ? "clamp(74px, " + left + "%, calc(100% - 74px))" : left + "%";
+      pin.style.top = compact ? (bearing < -30 ? "36%" : "46%") : (1 - point.y) * 50 + "%";
     }
   }
   function resize() {

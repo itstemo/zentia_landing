@@ -14,7 +14,7 @@ type Stop = {
   src: string;
   x: number;
   y: number;
-  links: [number, number][];
+  links: [number, number, number?][];
 };
 function route(images: TourImages, model: ModelId): Stop[] {
   const m = images.models[model],
@@ -27,10 +27,16 @@ function route(images: TourImages, model: ModelId): Stop[] {
       ...m.panos.living,
       x: one ? 60 : 68,
       y: one ? 70 : 76,
-      links: [
-        [1, 0],
-        [2, one ? 39 : -32],
-      ],
+      links: one
+        ? [
+            [1, 0],
+            [2, 39],
+          ]
+        : [
+            [1, 0],
+            [2, -25, -0.1],
+            [4, -40, 0.12],
+          ],
     },
     {
       name: "Cocina",
@@ -44,7 +50,7 @@ function route(images: TourImages, model: ModelId): Stop[] {
             [2, 165],
           ]
         : [
-            [0, -144],
+            [0, -120],
             [2, 133],
           ],
     },
@@ -87,6 +93,7 @@ const circle =
   "grid size-11 shrink-0 place-items-center rounded-full border border-white/45 bg-black/30 text-2xl text-white hover:bg-white/20";
 
 function Panorama({
+  preview,
   framing,
   shown,
   setShown,
@@ -97,6 +104,7 @@ function Panorama({
   paused,
   toggle,
 }: {
+  preview?: React.RefObject<HTMLCanvasElement | null> | null;
   framing: React.RefObject<Framing>;
   shown: number | undefined;
   setShown: (index: number) => void;
@@ -139,6 +147,20 @@ function Panorama({
   return (
     <div aria-busy={!ready} className="absolute inset-0">
       <img src={poster} alt="" className="absolute inset-0 size-full object-cover" />
+      {preview && (shown === undefined || shown === 0) && (
+        <canvas
+          className="absolute inset-0 size-full"
+          aria-hidden="true"
+          ref={(node) => {
+            const source = preview.current;
+            if (node && source?.style.visibility === "visible") {
+              node.width = source.width;
+              node.height = source.height;
+              node.getContext("2d")?.drawImage(source, 0, 0);
+            }
+          }}
+        />
+      )}
       <canvas
         ref={ref}
         tabIndex={0}
@@ -147,13 +169,14 @@ function Panorama({
         style={{ opacity: shown === undefined ? 0 : 1 }}
       />
       <canvas ref={cover} aria-hidden="true" className="pointer-events-none absolute inset-0 size-full opacity-0" />
-      {stop.links.map(([id, bearing]) => (
+      {stop.links.map(([id, bearing, elevation]) => (
         <button
           key={index + "-" + id}
           disabled={!ready}
           style={{ opacity: ready ? 1 : 0 }}
           aria-label={"Ir a " + stops[id].name}
           data-bearing={bearing}
+          data-elevation={elevation}
           hidden
           onClick={() => go(id)}
           className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/70 bg-black/50 px-3 py-2 text-sm whitespace-nowrap text-white shadow-md backdrop-blur-sm hover:bg-espresso motion-safe:transition-opacity motion-safe:duration-300 motion-safe:delay-300"
@@ -190,11 +213,13 @@ function Panorama({
 export default function Walkthrough({
   images,
   model,
+  preview,
   start,
   onExit,
 }: {
   images: TourImages;
   model: ModelId;
+  preview?: React.RefObject<HTMLCanvasElement | null> | null;
   start: "plan" | "room";
   onExit: () => void;
 }) {
@@ -271,6 +296,7 @@ export default function Walkthrough({
         </div>
       ) : (
         <Panorama
+          preview={index === 0 ? preview : null}
           framing={framing}
           shown={shown}
           setShown={setShown}

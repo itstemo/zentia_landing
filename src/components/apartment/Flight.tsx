@@ -3,10 +3,7 @@ import type { ModelId } from "@/data/units";
 import type { TourImages } from "./ApartmentTour";
 import Walkthrough from "./Walkthrough";
 import { scrub } from "@/components/media/scrub";
-import chakaFlight from "@/assets/flights/chaka.mp4";
 import ceibaFlight from "@/assets/flights/ceiba.mp4";
-
-const flights: Record<ModelId, string> = { ceiba: ceibaFlight, chaka: chakaFlight };
 
 const ease = (p: number, start: number, end: number) => {
   const x = Math.max(0, Math.min(1, (p - start) / (end - start)));
@@ -14,7 +11,44 @@ const ease = (p: number, start: number, end: number) => {
 };
 
 export default function Flight({ images, model, reduced }: { images: TourImages; model: ModelId; reduced: boolean }) {
-  const clip = flights[model];
+  const clip = model === "ceiba" ? ceibaFlight : undefined;
+  const preview = useRef<HTMLCanvasElement>(null);
+  const living = images.models[model].panos.living;
+  // Use the tour camera for the last part of the flight at any screen ratio.
+  useEffect(() => {
+    const canvas = preview.current;
+    if (!canvas || reduced) return;
+    let disposed = false;
+    let dispose: (() => void) | undefined;
+    const hide = () => {
+      canvas.style.visibility = "hidden";
+      canvas.parentElement?.style.removeProperty("--fallback");
+    };
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        import("./panorama")
+          .then(({ mount }) => {
+            if (disposed) return;
+            const viewer = mount(canvas, document.createElement("canvas"), {}, hide, true);
+            dispose = viewer.dispose;
+            viewer.show({ src: living.src }, () => {
+              canvas.style.visibility = "visible";
+              if (!clip) canvas.parentElement?.style.setProperty("--fallback", "0");
+            });
+          })
+          .catch(hide);
+      },
+      { rootMargin: "50% 0px" },
+    );
+    observer.observe(canvas);
+    return () => {
+      disposed = true;
+      observer.disconnect();
+      dispose?.();
+    };
+  }, [living.src, reduced, clip]);
   const host = useRef<HTMLDivElement>(null);
   const { iso, sala } = images.models[model];
   const [start, setStart] = useState<"plan" | "room" | null>(null);
@@ -23,7 +57,10 @@ export default function Flight({ images, model, reduced }: { images: TourImages;
     const stage = host.current!;
     const track = stage.closest<HTMLElement>("[data-flight]")!;
     const video = stage.querySelector("video");
-    const player = video && scrub(video, clip, (visible) => stage.style.setProperty("--ready", visible ? "1" : "0"));
+    const player =
+      video && clip
+        ? scrub(video, clip, (visible) => stage.style.setProperty("--ready", visible ? "1" : "0"))
+        : undefined;
     let frame = 0;
     function draw() {
       frame = 0;
@@ -34,8 +71,8 @@ export default function Flight({ images, model, reduced }: { images: TourImages;
       );
       // The cutaways face different directions. Aim toward each living room,
       // then resolve to the original interior render without generating geometry.
-      const push = ease(p, 0.03, 0.64);
-      const room = ease(p, 0.45, 0.6);
+      const push = ease(p, 0.03, 0.76);
+      const room = ease(p, 0.46, 0.74);
       const width = stage.clientWidth,
         height = stage.clientHeight;
       const fit = Math.min((width * 1.42) / 1.778, height * 0.95);
@@ -50,12 +87,14 @@ export default function Flight({ images, model, reduced }: { images: TourImages;
         stage.style.setProperty("--video-scale", String(scale));
         player?.set(target);
       }
-      const zoom = (fit / isoHeight) * (1 + push * 1.38);
-      const dx = (model === "ceiba" ? 0.024 : -0.184) * fit * 1.778 * push * 2.38;
-      const dy = -(model === "ceiba" ? 0.16 : 0.1) * fit * push * 2.38;
+      const scale = model === "chaka" ? 3.6 : 2.38;
+      const zoom = (fit / isoHeight) * (1 + push * (scale - 1));
+      const dx = (model === "ceiba" ? 0.024 : 0.17) * fit * 1.778 * push * scale;
+      const dy = -(model === "ceiba" ? 0.16 : -0.055) * fit * push * scale;
       stage.style.setProperty("--iso", `translate3d(${dx}px,${dy}px,0) scale(${zoom})`);
       stage.style.setProperty("--room", String(room));
-      stage.style.setProperty("--inside", String(1 + 0.13 * ease(p, 0.45, 1)));
+      stage.style.setProperty("--inside", String(1 + 0.16 * (1 - ease(p, 0.48, 0.96))));
+      stage.style.setProperty("--landing", String(clip ? ease(p, 0.69, 0.96) : room));
       stage.style.setProperty("--progress", String(p));
     }
     function queue() {
@@ -97,7 +136,7 @@ export default function Flight({ images, model, reduced }: { images: TourImages;
             alt=""
             loading="lazy"
             className="absolute inset-0 size-full object-cover"
-            style={{ opacity: "var(--room,0)", transform: "scale(var(--inside,1))" }}
+            style={{ opacity: "var(--fallback,var(--room,0))", transform: "scale(var(--inside,1))" }}
           />
           {clip && (
             <div className="absolute inset-0 bg-[#e3e9f5]" style={{ opacity: "var(--ready,0)" }}>
@@ -110,6 +149,11 @@ export default function Flight({ images, model, reduced }: { images: TourImages;
               />
             </div>
           )}
+          <canvas
+            ref={preview}
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-dvh w-full"
+            style={{ visibility: "hidden", opacity: "var(--landing,0)", transform: "scale(var(--inside,1))" }}
+          />
           <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,.83),transparent_40%,transparent_78%,rgba(235,230,223,.86))]" />
           <div
             className="absolute inset-x-0 bottom-0 h-1 origin-left bg-sand"
@@ -129,7 +173,9 @@ export default function Flight({ images, model, reduced }: { images: TourImages;
       >
         Recorrer departamento ↗
       </button>
-      {start && <Walkthrough images={images} model={model} start={start} onExit={() => setStart(null)} />}
+      {start && (
+        <Walkthrough preview={preview} images={images} model={model} start={start} onExit={() => setStart(null)} />
+      )}
     </>
   );
 }
