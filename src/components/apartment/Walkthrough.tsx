@@ -312,15 +312,10 @@ export default function Walkthrough({
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 bg-gradient-to-b from-black/80 to-transparent p-5 pb-12 md:p-9 md:pb-16">
         <div aria-live="polite">
           <p className="text-xs uppercase tracking-[.18em]">
-            {MODELS[model].name} · {plan ? "Distribución" : failed ? "Vista fija" : "360° · IA"}
+            {MODELS[model].name} · {plan ? "Distribución" : failed ? "Vista fija" : "360°"}
           </p>
           <h3 className="font-display mt-1 text-4xl md:text-6xl">{plan ? "Elige un espacio" : stops[caption].name}</h3>
-          <p className="mt-1 text-xs">
-            {plan
-              ? "Planta ilustrativa"
-              : (caption >= 2 && caption <= 4 ? "Referencia compartida" : "Imagen ilustrativa") +
-                (failed ? "" : " · Arrastra para girar")}
-          </p>
+          {!plan && !failed && <p className="mt-1 text-xs">Arrastra para girar</p>}
         </div>
         <button className={pill + " pointer-events-auto shrink-0"} onClick={() => dialog.current?.close()}>
           Cerrar ×

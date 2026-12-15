@@ -98,7 +98,6 @@ export default function ApartmentTour({ images }: { images: TourImages }) {
                     Ver disponibilidad ↓
                   </a>
                 </div>
-                <p className="mt-3 text-xs text-white/85">Imágenes ilustrativas</p>
               </div>
             )}
           </div>

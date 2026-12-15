@@ -73,18 +73,6 @@ html {
   color: var(--color-ink-soft);
 }
 
-/* "Imagen ilustrativa" notice over renders (required on every illustrative image). */
-@utility image-tag {
-  position: absolute;
-  top: 1rem;
-  border-radius: 9999px;
-  background: rgb(0 0 0 / 0.35);
-  padding: 0.25rem 0.75rem;
-  font-size: var(--text-xs);
-  color: rgb(235 230 223 / 0.9);
-  backdrop-filter: blur(4px);
-}
-
 /* 1: mobile WhatsApp button stays out of the hero (which has its own WhatsApp CTA) and fades in once you scroll past it. */
 @keyframes fab-in {
   from { opacity: 0; translate: 0 12px; visibility: hidden; }
