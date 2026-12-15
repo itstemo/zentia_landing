@@ -2,7 +2,7 @@
 
 > **For future agent sessions:** read this file first. Update the **Status** table and the **Log** at the end of every session, and link the PR you opened. This file is the source of truth for the plan.
 
-A one-page scrolling site for Zentia that turns the brochure and renders into five interactive sections, each ending in a WhatsApp call to action. Sections 1, 2 and 5 work with what we have today. Section 3 uses render steps. The hero previews the orbit. Section 4 uses model-specific render transitions.
+A one-page scrolling site for Zentia that turns the brochure and renders into five interactive sections, each ending in a WhatsApp call to action. Sections 1, 2 and 5 work with what we have today. Section 3 animates the five original amenity renders. The hero previews the orbit. Section 4 uses model-specific render transitions.
 
 ## Project facts
 
@@ -61,7 +61,7 @@ Astro 7, static output (`dist/`). Sections are rendered to HTML at build time; o
 - `src/components/ui/`: `WhatsApp` (link, button, icon), `ToggleGroup` (all filters and the model switch), `SectionHeader` (caps title plus an optional italic `accent` line), `Stat`, `VisualSlot`, `SplitScroll`.
 - `src/lib/media.ts` + `src/components/media/`: every visual slot takes a `Media` (`image` or `video` today) and renders through `MediaView`; `VisualSlot` (scroll-tour panels) wraps it with the "visual pendiente" placeholder. `ScrollScene.astro` pins a stage while you scroll through its `length` and exposes progress as the CSS view timeline `--scene`; the hero uses it. `ImageBreak.astro` is the full-width render between sections.
 - **Where the 3D work plugs in:** See the [December 14 proposal](TOURS.md) for the hero orbit, two cutaway approaches and planned linked panoramas. Keep the delivery image before Precios.
-- `SplitScroll`: copy steps left, sticky visual right, active step via IntersectionObserver; copy fades up with CSS scroll-driven animation (`.reveal`). This is where the scroll-scrubbed image sequences plug in.
+- `SplitScroll` tracks the nearest step and scales each amenity image with scroll. The active render uses `src/components/media/amenity.ts` and `amenity.frag`. Masks use 560 × 315 reference coordinates. Recalibrate them if a source image changes.
 - `src/assets/media/*.jpg`: renders (2400 px masters). `src/lib/images.ts` emits each as WebP at 640/1024/1600/2400 px at build time; `responsiveImage()` returns it as `Media`. Drive files over 10 MB can't be pulled through the connector.
 - `src/components/location/*`: map (react-map-gl/maplibre + deck.gl `MapboxOverlay` for pins and the route; the Zentia pin is a MapLibre `Marker` pulsed in CSS). It only animates for 700 ms while a route draws. The MapLibre worker is bundled as its own file in builds; in dev a small middleware in `astro.config.mjs` serves it raw.
 - `src/components/prices/*`: table, payment plan. When prices move to a Google Sheet, load it in `src/data/units.ts` so every section updates together.
@@ -77,7 +77,7 @@ Run: `npm install && npm run dev` (port 3000). Check: `npm run check`. Build: `n
 | Brochure palette and font stand-ins | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 1 hero (text + visual slot) | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 2 map with animated routes | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
-| Section 3 amenities scroll scaffold | Five illustrated stops | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
+| Section 3 amenities | Five animated renders with pause, reduced motion and image fallback | [#14](https://github.com/itstemo/zentia_landing/pull/14) |
 | Section 4 apartment scroll + availability list | Render transition and room gallery, plan downloads disabled | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Section 5 prices + payment plan | Currency and price-change notice simplified | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | Real renders in `src/assets/media` (hero, alberca, terraza social, cowork, acceso, aerial, façade, Chaká cutaway, both living rooms) | Done | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
@@ -136,6 +136,8 @@ Rules: every clip starts and ends on a real render; 1080p+, 24–30 fps, no audi
 - [ ] Legal review of price and payment wording (NOM-247-SE-2021).
 
 ## Log
+
+- **2026-12-14** · [#14](https://github.com/itstemo/zentia_landing/pull/14) · Added scroll zoom, ripples, foliage and lighting to five amenities. Tested desktop, mobile, reduced motion, pause, disabled WebGL and offscreen suspension.
 
 - **2026-12-14** · [#13](https://github.com/itstemo/zentia_landing/pull/13) · Corrected Chaká’s entry to the right-hand living and dining space. Removed the leftward camera tracking and corrected the still fallback.
 
