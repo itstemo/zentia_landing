@@ -40,6 +40,7 @@ function route(images: TourImages, model: ModelId): Stop[] {
     },
     {
       name: "Cocina",
+      interior: one ? undefined : "chakaKitchen",
       photo: m.kitchen,
       ...m.panos.kitchen,
       x: one ? 31 : 71,

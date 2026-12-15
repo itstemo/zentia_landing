@@ -91,7 +91,7 @@ Run: `npm install && npm run dev` (port 3000). Check: `npm run check`. Build: `n
 | Exact lot coordinates (`src/data/lot.json`) | Done | [#8](https://github.com/itstemo/zentia_landing/pull/8) |
 | Tab icon and link preview (logo) | Done; regenerate with `node scripts/build-brand.mjs` | [#8](https://github.com/itstemo/zentia_landing/pull/8) |
 | GitHub Pages config and workflow (`itstemo.com/zentia_landing`) | Live at https://itstemo.com/zentia_landing/ (deploys on every push to `main`) | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
-| [Building orbit and apartment tours](TOURS.md) | Both models use 8K with 4K fallbacks. Chaká flies into the TV lounge and links both bedrooms from Sala. | [#12](https://github.com/itstemo/zentia_landing/pull/12), [#13](https://github.com/itstemo/zentia_landing/pull/13) |
+| [Building orbit and apartment tours](TOURS.md) | Both models use 8K with 4K fallbacks. Chaká has live fans, foliage and AC vents in both bedrooms and both lounge angles. | [#12](https://github.com/itstemo/zentia_landing/pull/12), [#13](https://github.com/itstemo/zentia_landing/pull/13) |
 
 ## AI media plan
 
@@ -136,6 +136,8 @@ Rules: every clip starts and ends on a real render; 1080p+, 24–30 fps, no audi
 - [ ] Legal review of price and payment wording (NOM-247-SE-2021).
 
 ## Log
+
+- **2026-12-14** · [#13](https://github.com/itstemo/zentia_landing/pull/13) · Added the reverse lounge animation in Cocina and multiple moving leaf clusters. Verified motion and pause in Sala, Cocina and both bedrooms.
 
 - **2026-12-14** · [#13](https://github.com/itstemo/zentia_landing/pull/13) · Removed the internal price sheet label from the public pricing note.
 
