@@ -1,6 +1,6 @@
 ---
 import SectionHeader from "@/components/ui/SectionHeader";
-import SplitScroll, { type Step } from "@/components/ui/SplitScroll";
+import AmenityTour, { type Amenity } from "@/components/media/AmenityTour";
 import WhatsAppButton from "@/components/ui/WhatsApp";
 import { responsiveImage } from "@/lib/images";
 import { WA_VISIT } from "@/lib/whatsapp";
@@ -10,56 +10,45 @@ import cowork from "@/assets/media/cowork.jpg";
 import fachada from "@/assets/media/fachada-2.jpg";
 import terraza from "@/assets/media/terraza-social.jpg";
 
-// `visual` ids are the shot list in docs/PLAN.md.
-const steps: Step[] = [
+const steps: Amenity[] = [
   {
     key: "alberca",
     title: "Alberca infinity",
     text: "Nada con la vista abierta del norte de Mérida y asoléate en el camastro al atardecer.",
-    visual: "A1 · Recorrido lento a lo largo de la alberca",
-    source: "Amenidades/Terraza.png",
     media: await responsiveImage(alberca, "Alberca infinity en la terraza con vista a la selva"),
   },
   {
     key: "terraza",
     title: "Terraza social",
     text: "Reúnete con amigos en el rooftop, con asadores y vista al atardecer.",
-    visual: "A2 · Paneo por la terraza social",
-    source: "Brochure: Terraza social",
     media: await responsiveImage(terraza, "Terraza social con comedor, barra y salas"),
   },
   {
     key: "cowork",
     title: "Cowork",
     text: "Trabaja cerca de casa en un espacio pensado para concentrarte.",
-    visual: "A6 · Paneo por el cowork",
-    source: "Brochure: Cowork",
     media: await responsiveImage(cowork, "Cowork con sala, libreros y mesa de juntas"),
   },
   {
     key: "servicios",
     title: "Servicios",
     text: "Gimnasio equipado, elevador, recepción de paquetería y ducto de basura. Acceso con código QR, caseta de vigilancia y CCTV.",
-    visual: "A7 · Llegada al lobby",
-    source: "Fachada 2.png",
     media: await responsiveImage(fachada, "Fachada y acceso de Zentia"),
   },
   {
     key: "estacionamiento",
     title: "Estacionamiento",
     text: "Un cajón de estacionamiento por departamento.",
-    visual: "A8 · Estacionamiento",
-    source: "Zentia Brochure Folder/Links/Estacionamineto.png",
     media: await responsiveImage(estacionamiento, "Estacionamiento cubierto en la planta baja de Zentia"),
   },
 ];
 ---
 
 <section id="amenidades" class="section-y">
-  <div class="container-page">
+  <div class="container-page mb-6 md:mb-8">
     <SectionHeader title="Todo dentro del edificio" accent="para vivir sin salir de casa" />
   </div>
-  <SplitScroll client:visible amenities steps={steps} />
+  <AmenityTour client:visible steps={steps} />
   <div class="container-page flex flex-col items-start gap-4 pt-6 md:flex-row md:items-center md:justify-between">
     <p class="font-display text-3xl">¿Quieres conocer las amenidades en persona?</p>
     <WhatsAppButton message={WA_VISIT} source="amenidades">Agendar una visita</WhatsAppButton>
