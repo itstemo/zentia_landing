@@ -64,4 +64,4 @@ The [Pages workflow](../.github/workflows/pages.yml) runs on pushes to `main` an
 
 To reproduce the production path locally, run `BASE_PATH=/zentia_landing npm run build` and `BASE_PATH=/zentia_landing npm run preview`. Brand icons and the social preview are already checked in under [`public/`](../public/). Regenerate them with [`build-brand.mjs`](../scripts/build-brand.mjs) when the logo or preview changes.
 
-See the [project plan](PLAN.md) for status and open decisions.
+See the [README](../README.md#open-decisions) for open project decisions.
