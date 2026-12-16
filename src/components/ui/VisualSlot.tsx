@@ -2,7 +2,7 @@ import MediaView from "@/components/media/MediaView";
 import type { Media } from "@/lib/media";
 
 export interface Visual {
-  /** The shot planned for this slot (id + description, see docs/PLAN.md). */
+  /** The shot planned for this slot, including its ID and description. */
   visual: string;
   /** Drive render(s) the shot is made from. */
   source: string;
