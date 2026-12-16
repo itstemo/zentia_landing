@@ -50,6 +50,8 @@ Tokens live in `@theme` in `src/app/globals.css`; the few colors JS needs (deck.
 
 ## Code map
 
+See [Architecture](ARCHITECTURE.md) for the current rendering, data, media and deployment paths.
+
 Astro 7, static output (`dist/`). Sections are rendered to HTML at build time; only four parts hydrate as React islands (`client:visible`): `LocationExplorer`, `AmenityTour`, `ApartmentTour` and `PriceTable`. React components used without a `client:` directive ship no JS. The Next.js version is kept on the `nextjs-reference` branch.
 
 - `src/pages/index.astro`: section order. `src/components/Nav.astro`: fixed nav with section links and the current-section underline; its height is `--nav-h` in global.css. Sections use the `section-y` utility for vertical spacing. `src/layouts/Layout.astro`: head, fonts (Astro fonts API, self-hosted), and the page-wide WhatsApp click listener.
@@ -92,6 +94,7 @@ Run: `npm install && npm run dev` (port 3000). Check: `npm run check`. Build: `n
 | Tab icon and link preview (logo) | Done; regenerate with `node scripts/build-brand.mjs` | [#8](https://github.com/itstemo/zentia_landing/pull/8) |
 | GitHub Pages config and workflow (`itstemo.com/zentia_landing`) | Live at https://itstemo.com/zentia_landing/ (deploys on every push to `main`) | [#1](https://github.com/itstemo/zentia_landing/pull/1) |
 | [Building orbit and apartment tours](TOURS.md) | Both models use 8K with 4K fallbacks. Chaká has live fans, foliage and AC vents in both bedrooms and both lounge angles. | [#12](https://github.com/itstemo/zentia_landing/pull/12), [#13](https://github.com/itstemo/zentia_landing/pull/13) |
+| [Architecture reference](ARCHITECTURE.md) | Documents the static build, browser runtime, data sources, media and deployment. | |
 
 ## AI media plan
 
@@ -136,6 +139,8 @@ Rules: every clip starts and ends on a real render; 1080p+, 24–30 fps, no audi
 - [ ] Legal review of price and payment wording (NOM-247-SE-2021).
 
 ## Log
+
+- **2026-12-16** · Added a reference for the current Astro, React, data, media and GitHub Pages architecture.
 
 - **2026-12-15** · [#17](https://github.com/itstemo/zentia_landing/pull/17) · Removed tour pause controls and carried the decoded panorama, camera and animation phase from the landing into both tours. Tightened mobile spacing and fixed contact overlap. The local Nano Banana comparison in `assets/source/tour-comparison/comparison.html` uses matched angles. Retained the live textures.
 
